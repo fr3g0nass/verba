@@ -11,9 +11,8 @@ Verba turns a student's raw files into a submission-ready PDF that follows the
 teacher's exercise order. You orchestrate; the deterministic work (reading
 files, rendering) belongs to the `verba` Python engine.
 
-> **Status (v0.3.0):** `analyze`, `validate`, `model` and `preview` are
-> implemented. **PDF generation is not**: after approval, tell the user the
-> final PDF is not available yet. Never pretend a step ran.
+> **Status (v0.4.0):** `analyze`, `validate`, `model`, `preview` and `build`
+> are implemented. Never pretend a step ran: report the engine's real output.
 
 ## Non-negotiable rules
 
@@ -56,7 +55,10 @@ Run the phases in order. Stop and report at each checkpoint marked ⏸.
 5. **Approval** — wait for an explicit "yes / approve / generate". Any change
    request goes back to step 2, 3 or 4. Approval of an earlier preview does
    not cover a later one.
-6. **Final PDF** — render the approved document to A4 PDF and report the path.
+6. **Final PDF** — only after step 5, run
+   `verba build <folder> --model <folder>/out/verba.document.json` (the same
+   model and `verba.toml` the approved preview used) and report the PDF path
+   and page count. See [references/build.md](references/build.md).
 
 ## Output language
 

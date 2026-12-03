@@ -15,7 +15,7 @@
 ---
 
 > **Pre-alpha.** Analysis, validation, the document model and the HTML preview
-> work today; **PDF generation does not exist yet.** See [Roadmap](#roadmap).
+> and the final PDF work today. See [Roadmap](#roadmap).
 
 ## What Verba does
 
@@ -66,11 +66,9 @@ python -m venv .venv
 pip install -e ".[dev]"
 ```
 
-PDF rendering (not yet implemented) will additionally need Chromium:
-
-```bash
-playwright install chromium
-```
+The final PDF is printed with a Chromium-based browser already on your
+machine (Microsoft Edge, which ships with Windows, Google Chrome or Chromium).
+Nothing else is downloaded.
 
 ## Usage
 
@@ -119,6 +117,17 @@ verba preview path/to/practica-3 --final         # without review marks, as the 
 verba preview path/to/practica-3 --model document.json   # render an edited model
 ```
 
+Once the preview is approved:
+
+```bash
+verba build path/to/practica-3 --model document.json     # out/practica-3.pdf
+verba build path/to/practica-3 -o entrega.pdf --browser "C:/path/to/chrome.exe"
+```
+
+`build` prints the final layout (no review marks) and fills the contents with
+real page numbers. It refuses to build while an exercise has no answer, unless
+you pass `--allow-incomplete`; the browser can also be set with `VERBA_BROWSER`.
+
 The preview is an A4 editorial layout: cover, contents, exercises in the
 teacher's order with their statements, numbered figures and code listings with
 syntax highlighting. Review mode adds status notes, issues and source files.
@@ -145,8 +154,8 @@ project), then ask Claude Code to *"turn this folder into a Verba document"*.
 - [x] **Phase 2 — Analysis:** read assignment PDF, extract exercises, inventory and match files.
 - [x] **Phase 3 — Validation & model:** completeness report, document model (JSON).
 - [x] **Phase 4 — Preview:** HTML rendering in the Verba editorial system.
-- [ ] **Phase 5 — PDF:** Playwright rendering, TOC, headers/footers, page breaks.
-- [ ] **Phase 6 — Technical design line**, example activity, screenshots, demo GIFs.
+- [x] **Phase 5 — PDF:** `verba build` with the local Chromium browser, real contents page numbers, font check.
+- [ ] **Phase 6 — Release:** example activity, screenshots, demo GIFs.
 
 Full status lives in [`docs/ESTADO_PROYECTO.md`](docs/ESTADO_PROYECTO.md).
 

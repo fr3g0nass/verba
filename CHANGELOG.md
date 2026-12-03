@@ -6,7 +6,31 @@ versioning follows [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.0] — 2026-12-03
+
+### Added
+- `verba build <folder>`: final A4 PDF of the approved document, printed with
+  the locally installed Edge, Chrome or Chromium (headless). Same options as
+  `preview` (`--model`, `--config`, `--assignment`, `-o`) plus `--browser`.
+  The contents get real page numbers (re-printed until the page map is stable)
+  and the embedded fonts are checked (only bundled IBM Plex, no Type3).
+- Exercises without answers block the PDF unless `--allow-incomplete` is given.
+- Browser lookup: `--browser`, then `VERBA_BROWSER`, then known install paths
+  and `PATH`; a clear error when none is found.
+- Bundled IBM Plex fonts (OFL 1.1, see `NOTICE.md`): previews and PDFs no longer
+  depend on Google Fonts and contain no Type3 glyphs.
+- Real page numbers in the contents via a two-pass print (`tools/proof.py`,
+  a design-proof tool that also rasterises every page and checks fonts).
+- Files whose name declares an apartat (`exercici-1b-…`) are placed after that
+  apartat's section of the written answer.
+- Exercise title taken from the line after a bare "EXERCICI 1 (2 punts)" heading.
+
+### Removed
+- `playwright` dependency: no Chromium download is needed (decision 0009).
+
 ### Changed
+- `tools/proof.py` reuses the PDF code of `verba build` and only adds page
+  images and the contact sheet.
 - New editorial system for generated documents (`templates/editorial/`,
   spec in `docs/SISTEMA_VISUAL.md`): IBM Plex type family, 32 mm hang zone for
   numbers, labels and apartat letters, single indigo accent, drawing-style title
@@ -16,15 +40,6 @@ versioning follows [SemVer](https://semver.org/).
   the gutter and wrap with a hanging indent.
 - Each exercise opens a page by default; a closing annex lists every submitted
   file and whether it was used.
-
-### Added
-- Bundled IBM Plex fonts (OFL 1.1, see `NOTICE.md`): previews and PDFs no longer
-  depend on Google Fonts and contain no Type3 glyphs.
-- Real page numbers in the contents via a two-pass print (`tools/proof.py`,
-  a design-proof tool that also rasterises every page and checks fonts).
-- Files whose name declares an apartat (`exercici-1b-…`) are placed after that
-  apartat's section of the written answer.
-- Exercise title taken from the line after a bare "EXERCICI 1 (2 punts)" heading.
 
 ### Fixed
 - Text files in UTF-16 (PowerShell 5.1) and CP850 (`cmd` redirection) are

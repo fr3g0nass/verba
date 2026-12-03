@@ -3,7 +3,8 @@
     verba analyze  <folder>   inventory + file-to-exercise matching
     verba validate <folder>   completeness report (complete / partial / missing)
     verba model    <folder>   full document model JSON for the skill/renderer
-    verba preview  <folder>   HTML preview for review (no PDF)
+    verba preview  <folder>   HTML preview for review
+    verba build    <folder>   final A4 PDF, printed with a local Chromium browser
 """
 
 from __future__ import annotations
@@ -82,35 +83,76 @@ def _cmd_model(args: argparse.Namespace) -> int:
     return _emit(args, doc, f"Document model written to {args.output}")
 
 
-def _cmd_preview(args: argparse.Namespace) -> int:
+def _load_document(args: argparse.Namespace):
+    """(document, config, activity root) from --model or a fresh analysis; None on error."""
     from verba import config as config_mod
-    from verba import preview
 
     root = Path(args.folder)
     if args.model:
         doc = json.loads(Path(args.model).read_text(encoding="utf-8"))
         if doc.get("schema") != document.SCHEMA:
             print(f"verba: {args.model} is not a {document.SCHEMA} model", file=sys.stderr)
-            return 2
+            return None
     else:
         a = _run_analysis(args)
         if a is None:
-            return 2
+            return None
         doc = document.build(a)
         root = a.root
     cfg_path = Path(args.config) if args.config else root / config_mod.CONFIG_NAME
     if args.config and not cfg_path.is_file():
         print(f"verba: config not found: {cfg_path}", file=sys.stderr)
+        return None
+    return doc, config_mod.load(cfg_path), root
+
+
+def _cmd_preview(args: argparse.Namespace) -> int:
+    from verba import preview
+
+    loaded = _load_document(args)
+    if loaded is None:
         return 2
+    doc, cfg, root = loaded
     out = Path(args.output) if args.output else root / "out" / "preview"
     try:
-        index = preview.write(doc, out, config_mod.load(cfg_path),
-                              mode="final" if args.final else "review")
+        index = preview.write(doc, out, cfg, mode="final" if args.final else "review")
     except ValueError as exc:
         print(f"verba: {exc}", file=sys.stderr)
         return 2
     print(f"Preview written to {index}")
     return 0
+
+
+def _cmd_build(args: argparse.Namespace) -> int:
+    from verba import pdf
+
+    loaded = _load_document(args)
+    if loaded is None:
+        return 2
+    doc, cfg, root = loaded
+    missing = [str(e["number"]) for e in doc["exercises"] if e["status"] == "missing"]
+    if missing and not args.allow_incomplete:
+        print(f"verba: exercises without answers: {', '.join(missing)}; "
+              "use --allow-incomplete to build anyway", file=sys.stderr)
+        return 2
+    target = Path(args.output) if args.output else root / "out" / f"{root.resolve().name}.pdf"
+    if target.suffix.lower() != ".pdf":
+        print(f"verba: output must be a .pdf file: {target}", file=sys.stderr)
+        return 2
+    work = target.resolve().parent / "build"
+    try:
+        result = pdf.render(doc, target, work, cfg, browser=args.browser)
+    except (pdf.PdfError, ValueError) as exc:
+        print(f"verba: {exc}", file=sys.stderr)
+        return 2
+    print(f"PDF written to {result.pdf} ({result.pages} pages)")
+    if missing:
+        print(f"warning: exercises without answers: {', '.join(missing)}")
+    if not result.stable:
+        print("warning: contents page numbers did not settle; check the contents page")
+    for problem in result.font_problems:
+        print(f"warning: {problem}")
+    return 1 if result.font_problems else 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -143,6 +185,17 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("-o", "--output", help="output folder (default: <folder>/out/preview)")
     p.add_argument("--final", action="store_true", help="hide review marks (as in the PDF)")
     p.set_defaults(func=_cmd_preview)
+
+    p = sub.add_parser("build", help="print the final A4 PDF (after the preview is approved)")
+    p.add_argument("folder", help="activity folder (also where verba.toml is looked up)")
+    p.add_argument("--model", help="build this verba.document/1 JSON (the approved one)")
+    p.add_argument("--assignment", help="path to the assignment PDF (when no --model)")
+    p.add_argument("--config", help="settings file (default: <folder>/verba.toml)")
+    p.add_argument("-o", "--output", help="PDF path (default: <folder>/out/<folder>.pdf)")
+    p.add_argument("--browser", help="Chromium-based browser executable (Edge, Chrome)")
+    p.add_argument("--allow-incomplete", action="store_true",
+                   help="build even if some exercises have no answer")
+    p.set_defaults(func=_cmd_build)
 
     args = parser.parse_args(argv)
     if not args.command:

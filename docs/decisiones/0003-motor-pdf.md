@@ -1,6 +1,7 @@
 # 0003 — Motor de PDF: Playwright (Chromium)
 
-- **Estado:** aceptada (revisable en Fase 5) · 2026-12-03
+- **Estado:** sustituida en lo práctico por [0009](0009-pdf-navegador-local.md):
+  se mantiene Chromium, pero el navegador local y no Playwright · 2026-12-03
 
 ## Opciones
 - **WeasyPrint:** el mejor soporte de CSS Paged Media (`@page`, contadores,
