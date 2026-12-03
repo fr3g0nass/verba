@@ -23,6 +23,7 @@ from pathlib import Path
 import pymupdf
 
 from verba.naming import fold
+from verba.text import normalize
 
 # Tie-break priority follows this order.
 _FAMILIES = (
@@ -44,6 +45,7 @@ _NUM_HEADING_RE = re.compile(r"^\s*0*(?P<n>\d{1,2})\s*[.)]\s+(?P<title>\S.*)$")
 _POINTS_RE = re.compile(
     r"\(\s*(?P<p>\d+(?:[.,]\d+)?)\s*(?:punts?|puntos?|points?|pts?)\.?\s*\)", re.IGNORECASE
 )
+_ITEM_LINE_RE = re.compile(r"^\s*(?:[-•·*–]|[a-zA-Z][.)]|\d{1,2}[.)])\s")
 # A heading "title" longer than this is really the statement on the same line.
 _TITLE_MAX = 70
 _TITLE_WORDS = 8
@@ -76,14 +78,15 @@ class Assignment:
     exercises: list[Exercise] = field(default_factory=list)
 
 
-def _lines(pdf: Path) -> tuple[int, list[tuple[int, str]]]:
+def _lines(pdf: Path) -> tuple[int, list[tuple[int, str]], str | None]:
     with pymupdf.open(pdf) as doc:
         lines = [
             (page_no, line.rstrip())
             for page_no, page in enumerate(doc, start=1)
-            for line in page.get_text("text").splitlines()
+            for line in normalize(page.get_text("text")).splitlines()
         ]
-        return doc.page_count, lines, _title(doc)
+        title = _title(doc)
+        return doc.page_count, lines, normalize(title) if title else None
 
 
 def _rows(page) -> list[tuple[float, str]]:
@@ -159,11 +162,19 @@ def extract(pdf: Path) -> Assignment:
         if m := _POINTS_RE.search(head_title):
             points = float(m.group("p").replace(",", "."))
             head_title = (head_title[: m.start()] + head_title[m.end() :]).strip(" -:.")
+        bare_heading = not head_title  # "EXERCICI 1 (2 punts)" and nothing else
         if len(head_title) > _TITLE_MAX or len(head_title.split()) > _TITLE_WORDS:
             # Statement written on the heading line; a leading "(…)" is the title.
             m = re.match(r"\((?P<t>[^()]{3,60})\)\s*(?P<rest>.*)", head_title)
             rest = m.group("rest") if m else head_title
             body, head_title = f"{rest}\n{body}".strip(), (m.group("t").strip() if m else "")
+        if bare_heading and body:
+            # "EXERCICI 1 (2 punts)" with the teacher's title on the next line.
+            first, _, rest = body.partition("\n")
+            first = first.strip()
+            if (first and len(first) <= 90 and not first.endswith((".", ":", "?"))
+                    and not _ITEM_LINE_RE.match(first)):
+                head_title, body = first, rest.strip()
         body = re.sub(r"\n{3,}", "\n\n", body)
         exercises.append(Exercise(n, head_title or None, body, lines[i][0], points))
     return Assignment(pdf, pages, title[:160] if title else None, method, exercises)

@@ -38,6 +38,8 @@ Match case-insensitively; accept `-`, `_`, `.` or space as separators:
 
 - `ejercicio-01`, `ejercici_1`, `exercise 1`, `ex1`, `e01`, `p1`, `act-1`
 - Sub-parts: `ejercicio-02b`, `ex2.1`, `2a` → exercise 2, part b / 1 / a.
+  The part is kept in the model (`part`) and the preview places that file
+  after the answer's "b) …" section.
 - Trailing words (`-final`, `-v2`, `-resultado`) are descriptors, not new
   exercises. If `-v1` and `-v2` of the same file exist, the highest wins and
   the others are marked `superseded` (an unversioned twin counts as v0).

@@ -25,29 +25,29 @@ from pygments.util import ClassNotFound
 class VerbaPaper(Style):
     """Restrained light palette: graphite text, one indigo, muted accents."""
 
-    background_color = "#f6f5f1"
+    background_color = "#f4f5f6"
     styles = {  # noqa: RUF012 - Pygments Style API expects a plain dict
         Text: "#1d1f24",
-        Comment: "italic #6f727b",
+        Comment: "#767a83",
         Comment.Preproc: "noitalic #6f727b",
-        Keyword: "#3d3dc4",
-        Keyword.Constant: "#3d3dc4",
-        Keyword.Type: "#3d3dc4",
+        Keyword: "#2e3aa8",
+        Keyword.Constant: "#2e3aa8",
+        Keyword.Type: "#2e3aa8",
         Name.Builtin: "#5b3a9e",
-        Name.Function: "#1d1f24 bold",
-        Name.Class: "#1d1f24 bold",
+        Name.Function: "#1d1f24",
+        Name.Class: "#1d1f24",
         Name.Decorator: "#5b3a9e",
-        Name.Tag: "#3d3dc4",
+        Name.Tag: "#2e3aa8",
         Name.Attribute: "#8a4b14",
         String: "#2d6a4f",
-        String.Doc: "italic #6f727b",
+        String.Doc: "#767a83",
         Number: "#8a4b14",
         Operator: "#4a4d55",
-        Operator.Word: "#3d3dc4",
+        Operator.Word: "#2e3aa8",
         Punctuation: "#4a4d55",
-        Generic.Heading: "bold",
-        Generic.Emph: "italic",
-        Generic.Strong: "bold",
+        Generic.Heading: "",
+        Generic.Emph: "",
+        Generic.Strong: "",
         Error: "#b42318",
     }
 
@@ -70,4 +70,8 @@ def code_html(code: str, language: str | None, line_prefix: str | None = None) -
 
 
 def stylesheet() -> str:
-    return HtmlFormatter(style=VerbaPaper, cssclass="hl").get_style_defs(".hl")
+    # Only the bundled Plex Mono weights (400/500) may be used: a bold or italic
+    # the font does not have is synthesised and embedded as a Type3 font.
+    return (HtmlFormatter(style=VerbaPaper, cssclass="hl").get_style_defs(".hl")
+            + "\n.hl .nf, .hl .nc, .hl .fm { font-weight: 500; }"
+            + "\n.hl * { font-style: normal; }")

@@ -25,7 +25,12 @@ def build(analysis: Analysis) -> dict:
     exercises = []
     for ex in a.exercises:
         files = sorted(a.files_for(ex.number), key=lambda f: _ROLE_ORDER[f.role])
-        blocks = [b for f in files for b in read_blocks(a.root, f.path, f.role)]
+        blocks = []
+        for f in files:
+            for b in read_blocks(a.root, f.path, f.role):
+                if f.ref and f.ref.part:  # apartat declared in the file name (ex. 1a)
+                    b["part"] = f.ref.part
+                blocks.append(b)
         status, issues = check(f"{ex.title or ''}\n{ex.statement}", blocks)
         exercises.append({
             "number": ex.number,

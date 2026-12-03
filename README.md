@@ -144,7 +144,7 @@ project), then ask Claude Code to *"turn this folder into a Verba document"*.
 - [x] **Phase 1 — Foundation:** architecture, repo layout, skill v0, docs.
 - [x] **Phase 2 — Analysis:** read assignment PDF, extract exercises, inventory and match files.
 - [x] **Phase 3 — Validation & model:** completeness report, document model (JSON).
-- [x] **Phase 4 — Preview:** HTML rendering with the *academic* design line.
+- [x] **Phase 4 — Preview:** HTML rendering in the Verba editorial system.
 - [ ] **Phase 5 — PDF:** Playwright rendering, TOC, headers/footers, page breaks.
 - [ ] **Phase 6 — Technical design line**, example activity, screenshots, demo GIFs.
 
@@ -152,11 +152,22 @@ Full status lives in [`docs/ESTADO_PROYECTO.md`](docs/ESTADO_PROYECTO.md).
 
 ## Design
 
-Two editorial lines: **academic** (available in the preview: Source Serif 4
-for reading, Inter for structure, JetBrains Mono for code, one indigo accent)
-and **technical** (planned: grid-led, code-forward). Both A4, with numbered
-figures, readable code, a table of contents and controlled page breaks. Page
-numbers, running headers and footers arrive with the PDF step.
+One editorial system for every subject: a technical dossier set like a book.
+IBM Plex Serif for reading, Plex Sans and Condensed for structure, Plex Mono for
+code, a single indigo accent. Exercise numbers, labels and apartat letters hang
+in a 32 mm zone beside the reading column, so the teacher's "a)" and the
+student's "a" line up; every exercise has a fixed edge marker, and the cover
+holds a drawing-style title block. Screenshots are sized by their real
+proportions (never enlarged), tables and code listings are numbered, and the
+contents carry real page numbers.
+
+Full specification: [`docs/SISTEMA_VISUAL.md`](docs/SISTEMA_VISUAL.md).
+Design proofs (PDF + page images through a local Edge/Chrome):
+
+```bash
+python tools/proof.py path/to/practica-3
+```
+
 Brand notes: [`docs/IDENTIDAD.md`](docs/IDENTIDAD.md).
 
 ## Contributing
@@ -166,4 +177,5 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Technical decisions are recorded in
 
 ## License
 
-[MIT](LICENSE).
+[MIT](LICENSE). Bundled IBM Plex fonts are under the SIL Open Font License 1.1;
+see [NOTICE.md](NOTICE.md).

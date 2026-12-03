@@ -6,6 +6,35 @@ versioning follows [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- New editorial system for generated documents (`templates/editorial/`,
+  spec in `docs/SISTEMA_VISUAL.md`): IBM Plex type family, 32 mm hang zone for
+  numbers, labels and apartat letters, single indigo accent, drawing-style title
+  block on the cover, per-exercise edge marker, running heads and folios.
+- Screenshots are sized by their real proportions into full, column or small
+  treatments and never enlarged; tables are numbered; code lines are numbered in
+  the gutter and wrap with a hanging indent.
+- Each exercise opens a page by default; a closing annex lists every submitted
+  file and whether it was used.
+
+### Added
+- Bundled IBM Plex fonts (OFL 1.1, see `NOTICE.md`): previews and PDFs no longer
+  depend on Google Fonts and contain no Type3 glyphs.
+- Real page numbers in the contents via a two-pass print (`tools/proof.py`,
+  a design-proof tool that also rasterises every page and checks fonts).
+- Files whose name declares an apartat (`exercici-1b-…`) are placed after that
+  apartat's section of the written answer.
+- Exercise title taken from the line after a bare "EXERCICI 1 (2 punts)" heading.
+
+### Fixed
+- Text files in UTF-16 (PowerShell 5.1) and CP850 (`cmd` redirection) are
+  decoded correctly instead of showing mojibake.
+- PDF/DOCX text is normalised: zero-width spaces, `ꞏ` instead of `·`, bullet
+  glyphs and no-break spaces no longer reach the document.
+- DOCX text is escaped for Markdown: backslashes (`\\SRV\Perfils`), asterisks
+  and underscores are kept exactly as written.
+- Capital accents at the top of a page no longer bleed onto the previous page.
+
 ## [0.3.0] — 2026-12-03
 
 ### Added

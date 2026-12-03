@@ -14,7 +14,10 @@ Readers never raise on bad input: they return an ``error`` block instead.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
+
+from verba.text import decode, normalize
 
 LANGUAGES = {
     ".py": "python", ".java": "java", ".html": "html", ".htm": "html", ".css": "css",
@@ -28,13 +31,9 @@ LANGUAGES = {
 
 
 def read_text_file(path: Path) -> str:
-    """Decode UTF-8 (or legacy Windows-1252) and normalise newlines to ``\\n``."""
-    data = path.read_bytes()
-    try:
-        text = data.decode("utf-8-sig")
-    except UnicodeDecodeError:
-        text = data.decode("cp1252", errors="replace")
-    return text.replace("\r\n", "\n").replace("\r", "\n")
+    """Decode (UTF-8/16, Windows-1252 or CP850, see :mod:`verba.text`) with
+    newlines normalised to ``\\n``."""
+    return decode(path.read_bytes())[0]
 
 
 def _error(source: str, message: str) -> list[dict]:
@@ -43,20 +42,32 @@ def _error(source: str, message: str) -> list[dict]:
 
 # --- DOCX -------------------------------------------------------------------
 
+_MD_SPECIAL = re.compile(r"([\\`*_\[\]<>])")
+_MD_LINE_START = re.compile(r"^(\s*)([#>+-]|\d+[.)])(\s)")
+
+
+def md_escape(text: str) -> str:
+    """Escape Markdown syntax so DOCX text is shown exactly as written
+    (``\\\\SRV\\Perfils`` keeps both backslashes, ``*`` stays an asterisk)."""
+    return _MD_SPECIAL.sub(r"\\\1", text)
+
+
 def _runs_markdown(paragraph) -> str:
     out = []
     for run in paragraph.runs:
-        text = run.text
-        if not text.strip():
+        text = md_escape(run.text)
+        core = text.strip()
+        if not core:
             out.append(text)
             continue
+        lead, trail = text[: len(text) - len(text.lstrip())], text[len(text.rstrip()):]
         if run.bold and run.italic:
-            text = f"***{text.strip()}*** "
+            core = f"***{core}***"
         elif run.bold:
-            text = f"**{text.strip()}** "
+            core = f"**{core}**"
         elif run.italic:
-            text = f"*{text.strip()}* "
-        out.append(text)
+            core = f"*{core}*"
+        out.append(f"{lead}{core}{trail}")
     return "".join(out).strip()
 
 
@@ -67,7 +78,10 @@ def _paragraph_markdown(paragraph) -> str:
     style = (paragraph.style.name or "").lower() if paragraph.style is not None else ""
     if style.startswith(("heading", "título", "titulo", "títol", "titol")):
         level = next((int(c) for c in style if c.isdigit()), 1)
-        return f"{'#' * min(level + 1, 6)} {paragraph.text.strip()}"
+        return f"{'#' * min(level + 1, 6)} {md_escape(paragraph.text.strip())}"
+    if "list" not in style and "lista" not in style and "llista" not in style:
+        # a paragraph that merely starts with "- " or "1." is not a list
+        text = _MD_LINE_START.sub(r"\1\\\2\3", text)
     if "list number" in style or "lista con números" in style:
         return f"1. {text}"
     if "list" in style or "lista" in style or "llista" in style:
@@ -76,7 +90,7 @@ def _paragraph_markdown(paragraph) -> str:
 
 
 def _table_markdown(table) -> str:
-    rows = [[c.text.strip().replace("|", "\\|").replace("\n", " ") for c in r.cells]
+    rows = [[md_escape(c.text.strip()).replace("|", "\\|").replace("\n", " ") for c in r.cells]
             for r in table.rows]
     if not rows:
         return ""
@@ -155,7 +169,8 @@ def read_image(path: Path, source: str) -> list[dict]:
 
 
 def read_blocks(root: Path, rel: Path, role: str) -> list[dict]:
-    """Blocks for one matched file."""
+    """Blocks for one matched file. Prose is normalised (see
+    :func:`verba.text.normalize`); code keeps every character as written."""
     path, source, ext = root / rel, rel.as_posix(), rel.suffix.lower()
     if role == "screenshot":
         return read_image(path, source)
@@ -163,9 +178,14 @@ def read_blocks(root: Path, rel: Path, role: str) -> list[dict]:
         return [{"type": "code", "language": LANGUAGES.get(ext, ext.lstrip(".")),
                  "text": read_text_file(path), "source": source}]
     if ext == ".docx":
-        return read_docx(path, source)
-    if ext == ".pdf":
-        return read_pdf(path, source)
-    fmt = "markdown" if ext in {".md", ".markdown"} else "plain"
-    return [{"type": "text", "format": fmt, "text": read_text_file(path).strip(),
-             "source": source}]
+        blocks = read_docx(path, source)
+    elif ext == ".pdf":
+        blocks = read_pdf(path, source)
+    else:
+        fmt = "markdown" if ext in {".md", ".markdown"} else "plain"
+        blocks = [{"type": "text", "format": fmt, "text": read_text_file(path).strip(),
+                   "source": source}]
+    for b in blocks:
+        if b["type"] == "text":
+            b["text"] = normalize(b["text"])
+    return blocks

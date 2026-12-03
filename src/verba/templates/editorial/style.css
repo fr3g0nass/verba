@@ -1,0 +1,268 @@
+/* Verba editorial system. Specification: docs/SISTEMA_VISUAL.md
+   A4 · hang zone 32 mm + gutter 6 mm + column 122 mm · IBM Plex (Serif, Sans,
+   Sans Condensed, Mono) · ink and graphite with one indigo accent.
+   Printed by Chromium: margin boxes carry running heads, folios and the
+   per-exercise edge marker. */
+
+@font-face { font-family: "Plex Serif"; src: url("assets/fonts/IBMPlexSerif-Regular.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "Plex Serif"; src: url("assets/fonts/IBMPlexSerif-Italic.ttf"); font-weight: 400; font-style: italic; }
+@font-face { font-family: "Plex Serif"; src: url("assets/fonts/IBMPlexSerif-SemiBold.ttf"); font-weight: 600; font-style: normal; }
+@font-face { font-family: "Plex Sans"; src: url("assets/fonts/IBMPlexSans-Regular.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "Plex Sans"; src: url("assets/fonts/IBMPlexSans-Italic.ttf"); font-weight: 400; font-style: italic; }
+@font-face { font-family: "Plex Sans"; src: url("assets/fonts/IBMPlexSans-Medium.ttf"); font-weight: 500; font-style: normal; }
+@font-face { font-family: "Plex Sans"; src: url("assets/fonts/IBMPlexSans-SemiBold.ttf"); font-weight: 600; font-style: normal; }
+@font-face { font-family: "Plex Condensed"; src: url("assets/fonts/IBMPlexSansCondensed-SemiBold.ttf"); font-weight: 600; font-style: normal; }
+@font-face { font-family: "Plex Mono"; src: url("assets/fonts/IBMPlexMono-Regular.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "Plex Mono"; src: url("assets/fonts/IBMPlexMono-Medium.ttf"); font-weight: 500; font-style: normal; }
+
+:root {
+  --ink: #1b1d21;
+  --graphite: #4d525a;
+  --pencil: #868b93;
+  --hair: #d3d6db;
+  --tint: #f4f5f6;
+  --paper: #ffffff;
+  --indigo: #2e3aa8;
+  --review: #b3261e;
+
+  --serif: "Plex Serif", Georgia, serif;
+  --sans: "Plex Sans", "Segoe UI", Arial, sans-serif;
+  --cond: "Plex Condensed", "Plex Sans", "Arial Narrow", sans-serif;
+  --mono: "Plex Mono", Consolas, monospace;
+
+  --hang: 38mm;      /* hang zone 32 mm + gutter 6 mm */
+}
+
+/* ------------------------------------------------------------ pages ---- */
+@page {
+  size: A4;
+  margin: 24mm 30mm 22mm 20mm;
+  @top-left { font: 400 7.4pt/1.2 "Plex Sans", sans-serif; color: #868b93; vertical-align: bottom; padding-bottom: 7mm; }
+  @top-right { font: 400 7.4pt/1.2 "Plex Sans", sans-serif; color: #4d525a; vertical-align: bottom; padding-bottom: 7mm; text-align: right; }
+  @bottom-left { font: 400 7.4pt/1.2 "Plex Sans", sans-serif; color: #868b93; vertical-align: top; padding-top: 8mm; }
+  @bottom-right { content: counter(page) " / " counter(pages); font: 500 7.4pt/1.2 "Plex Sans", sans-serif; color: #1b1d21; vertical-align: top; padding-top: 8mm; text-align: right; font-variant-numeric: tabular-nums; }
+  @right-middle { content: none; vertical-align: top; text-align: right; padding-right: 10.2mm; color: #ffffff; font: 600 8pt/1 "Plex Condensed", sans-serif; background-image: linear-gradient(#2e3aa8, #2e3aa8); background-repeat: no-repeat; }
+}
+@page cover {
+  margin: 0;
+  @top-left { content: none; } @top-right { content: none; }
+  @bottom-left { content: none; } @bottom-right { content: none; }
+}
+
+* { box-sizing: border-box; }
+html { background: #e5e7ea; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  color: var(--ink);
+  font: 9.6pt/1.5 var(--serif);
+  font-variant-numeric: lining-nums proportional-nums;
+  hyphens: auto;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+a { color: inherit; text-decoration: none; }
+code { font: 0.86em var(--mono); }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.sheet { width: 210mm; margin: 12mm auto; padding: 24mm 30mm 22mm 20mm; background: var(--paper); box-shadow: 0 1px 4px rgb(0 0 0 / .12); }
+
+/* Anything in the column can hang a short label into the zone on its left. */
+.hang-label {
+  position: absolute; left: calc(-1 * var(--hang)); top: 0.35mm; width: 26mm; margin: 0;
+  font: 500 7.6pt/1.35 var(--sans); color: var(--pencil); hyphens: manual;
+}
+.hl-sub { display: block; font-weight: 400; font-size: 7pt; margin-top: 0.6mm; }
+
+/* ------------------------------------------------------------ cover ---- */
+.cover { page: cover; position: relative; height: 297mm; padding: 0; overflow: hidden; }
+.c-head { position: absolute; left: 20mm; top: 24mm; width: 122mm; font: 400 9pt/1.45 var(--sans); color: var(--graphite); }
+.c-head p { margin: 0; }
+.c-head .c-school { font-weight: 500; color: var(--ink); }
+.c-main { position: absolute; left: 20mm; bottom: 66mm; width: 160mm; }
+.c-title { margin: 0; font: 600 36pt/1.02 var(--cond); letter-spacing: -0.004em; text-wrap: balance; hyphens: manual; }
+.c-sub { margin: 6mm 0 0; width: 122mm; font: italic 400 13pt/1.38 var(--serif); color: var(--graphite); }
+.c-block { position: absolute; left: 20mm; bottom: 22mm; width: 160mm; border-collapse: collapse; table-layout: fixed;
+  border-top: 0.8pt solid var(--ink); border-bottom: 0.8pt solid var(--ink); }
+.c-block td { width: 25%; padding: 2.4mm 3mm 2.8mm; vertical-align: top; border-top: 0.4pt solid var(--hair); border-left: 0.4pt solid var(--hair); }
+.c-block tr:first-child td { border-top: 0; }
+.c-block td:first-child { border-left: 0; padding-left: 0; }
+.cb-l { display: block; font: 400 7pt/1.3 var(--sans); color: var(--pencil); }
+.cb-v { display: block; margin-top: 0.9mm; font: 500 9.2pt/1.3 var(--sans); font-variant-numeric: tabular-nums; }
+/* the cover maps the exercises to the edge markers used on every page */
+.edge-key { position: absolute; right: 9mm; width: 5mm; padding-top: 1.4mm; background: var(--indigo); color: #fff;
+  font: 600 8pt/1 var(--cond); text-align: center; }
+.edge-title { position: absolute; right: 17mm; width: 96mm; padding-top: 1mm; text-align: right;
+  font: 400 8.2pt/1.3 var(--sans); color: var(--graphite); }
+.edge-title b { display: block; font-weight: 500; color: var(--ink); }
+
+/* --------------------------------------------------------- contents ---- */
+.toc, .annex, .exercise { padding-left: var(--hang); }
+.toc { page: toc; }
+.sheet.toc, .sheet.annex { padding-left: calc(20mm + var(--hang)); }
+/* padding-top keeps capital accents (Í, À) from bleeding onto the previous page */
+.toc-title, .annex-title { margin: 0 0 12mm; padding-top: 2mm; font: 600 22pt/1.1 var(--cond); }
+.toc-list, .lists { list-style: none; margin: 0; padding: 0; }
+.toc-item { position: relative; margin: 0 0 5.2mm; break-inside: avoid; }
+.toc-line { display: flex; align-items: baseline; gap: 2mm; position: relative; }
+.toc-num { position: absolute; left: calc(-1 * var(--hang)); top: -0.6mm; font: 600 15pt/1 var(--cond); color: var(--indigo); font-variant-numeric: tabular-nums; }
+.toc-t { font: 400 11pt/1.3 var(--serif); }
+.leader { flex: 1 1 auto; min-width: 8mm; border-bottom: 0.7pt dotted #a9adb3; transform: translateY(-0.9mm); }
+.toc-pg { font: 500 9.4pt/1 var(--sans); font-variant-numeric: tabular-nums; }
+.toc-facts { margin: 1.2mm 0 0; font: 400 7.8pt/1.4 var(--sans); color: var(--graphite); }
+.lists-title { margin: 16mm 0 3.5mm; font: 600 8.6pt/1.2 var(--sans); }
+.lists li { position: relative; padding: 0.9mm 0; break-inside: avoid; }
+.ls-n { position: absolute; left: calc(-1 * var(--hang)); top: 1.2mm; font: 500 7.6pt/1.2 var(--sans); color: var(--graphite); }
+.ls-t { font: 400 9.4pt/1.35 var(--serif); }
+
+/* -------------------------------------------------------- exercises ---- */
+.break-exercises .exercise + .exercise { break-before: page; }
+.exercise + .exercise { margin-top: 16mm; }
+.break-exercises .exercise + .exercise { margin-top: 0; }
+
+.ex-open { position: relative; margin: 0 0 10mm; padding-top: 2mm; break-after: avoid; }
+.ex-num { position: absolute; left: calc(-1 * var(--hang)); top: 1.6mm; font: 600 30pt/0.86 var(--cond); color: var(--indigo); font-variant-numeric: tabular-nums; }
+.ex-title { margin: 0; font: 600 20pt/1.1 var(--cond); text-wrap: balance; hyphens: manual; }
+.ex-facts { margin: 2.2mm 0 0; font: 400 8.2pt/1.4 var(--sans); color: var(--graphite); }
+
+.statement { position: relative; margin: 0 0 9mm; font: 400 8.8pt/1.5 var(--sans); color: var(--graphite); hyphens: manual; }
+.statement p { margin: 0 0 1.9mm; orphans: 2; widows: 2; }
+.statement p.item { position: relative; }
+.mark { position: absolute; left: -11mm; width: 8mm; text-align: right; font-weight: 600; color: var(--ink); }
+
+.answer { position: relative; }
+/* when the answer opens with a listing or table, its label sits below "Answer" */
+.answer > .hang-label + .listing .hang-label,
+.answer > .hang-label + .prose > .table:first-child > .hang-label { top: 5mm; }
+.no-answer { margin: 0; font: italic 400 9.6pt/1.5 var(--serif); color: var(--graphite); }
+
+/* answer prose */
+.prose { orphans: 3; widows: 3; }
+.prose p { margin: 0 0 2.4mm; }
+.prose h3, .prose h4, .prose h5, .prose h6 { position: relative; margin: 6.5mm 0 1.8mm; font: 600 10pt/1.3 var(--sans); break-after: avoid; hyphens: manual; }
+.prose h4 { font-size: 9.4pt; }
+.prose h5, .prose h6 { font-size: 9pt; color: var(--graphite); }
+.prose > :first-child { margin-top: 0; }
+.prose p.sub-p { position: relative; }
+.sub-l { position: absolute; left: -11mm; width: 8mm; text-align: right; font: 600 11pt/1.2 var(--cond); color: var(--indigo); top: -0.6mm; }
+.prose ul, .prose ol { margin: 0 0 2.6mm; padding-left: 5mm; }
+.prose li { margin: 0 0 0.9mm; break-inside: avoid; }
+.prose .short { break-inside: avoid; }
+/* a sentence that introduces a list, table or listing stays with it */
+.prose p:has(+ ul), .prose p:has(+ ol), .prose p:has(+ .table), .prose:has(+ .listing) > p:last-child { break-after: avoid; }
+.prose li::marker { font-family: var(--sans); color: var(--pencil); font-size: 0.86em; }
+.prose strong em, .prose em strong { font-weight: 400; } /* no bold italic is bundled */
+.prose blockquote { margin: 0 0 2.6mm; padding-left: 5mm; font-style: italic; color: var(--graphite); }
+.prose code { padding: 0.1mm 0.6mm; background: var(--tint); }
+.prose pre code { padding: 0; background: none; }
+.prose hr { border: 0; height: 0; margin: 5mm 0; }
+.prose a { color: var(--indigo); }
+
+/* tables: numbered, label hangs in the zone; wide ones take the full measure */
+.table { position: relative; margin: 3mm 0 6mm; }
+.table.wide { margin-left: calc(-1 * var(--hang)); }
+.table.wide > .hang-label { position: static; display: block; width: auto; margin-bottom: 1.6mm; }
+.table table { width: 100%; border-collapse: collapse; font: 400 8.3pt/1.4 var(--sans); font-variant-numeric: tabular-nums; }
+.table thead { display: table-header-group; }
+.table th { text-align: left; font-weight: 600; padding: 1.5mm 3mm 1.5mm 0; border-top: 0.8pt solid var(--ink); border-bottom: 0.5pt solid var(--ink); vertical-align: bottom; }
+.table td { padding: 1.35mm 3mm 1.35mm 0; border-bottom: 0.3pt solid var(--hair); vertical-align: top; }
+.table tr:last-child td { border-bottom: 0.8pt solid var(--ink); }
+.table tr { break-inside: avoid; }
+.table td.num, .table th[style*="right"] { text-align: right; }
+.table > .hang-label, .listing .hang-label, .fig-n { color: var(--indigo); }
+
+/* code: lines numbered in the gutter, block keeps to the column */
+.listing { position: relative; margin: 3mm 0 6.5mm; }
+.listing figcaption { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 1.6mm; break-after: avoid; }
+.ls-file { font: 500 7.8pt/1.2 var(--mono); }
+.ls-lang { font: 400 7pt/1.2 var(--sans); color: var(--pencil); }
+.hl { margin: 0; }
+.hl pre {
+  margin: 0; padding: 2.8mm 3.4mm; background: var(--tint);
+  font: 400 7.8pt/1.56 var(--mono); font-variant-ligatures: none; color: var(--ink);
+  white-space: pre-wrap; overflow-wrap: anywhere; hyphens: none; tab-size: 4;
+}
+.prose .hl pre { margin: 1mm 0 3mm; }
+.listing .hl pre { counter-reset: line; }
+/* each source line: wrapped continuations indent by 4 characters */
+.listing .hl pre code > span[id] {
+  display: block; position: relative; counter-increment: line; break-inside: avoid;
+  padding-left: 4ch; text-indent: -4ch;
+}
+.listing .hl pre code > span[id]::before {
+  content: counter(line); position: absolute; left: -13.4mm; top: 0; width: 8mm;
+  text-align: right; text-indent: 0; color: #a4a8ae;
+}
+
+/* figures: three treatments by the image's real proportions */
+.fig { margin: 3.5mm 0 7mm; break-inside: avoid; }
+.fig img { display: block; max-width: 100%; height: auto; border: 0.4pt solid var(--hair); }
+.fig figcaption { font: 400 7.6pt/1.42 var(--sans); color: var(--graphite); }
+.fig-n { display: block; font-weight: 500; }
+.fig-c { display: block; margin-top: 0.5mm; }
+.fig-full { margin-left: calc(-1 * var(--hang)); }
+.fig-full figcaption { display: grid; grid-template-columns: 32mm 1fr; column-gap: 6mm; margin-top: 2.2mm; }
+.fig-full .fig-c, .fig-full .rv-file { grid-column: 2; margin-top: 0; }
+.fig-column, .fig-small { margin-left: calc(-1 * var(--hang)); display: grid; grid-template-columns: 32mm 1fr; column-gap: 6mm; align-items: end; }
+.fig-column img, .fig-small img, .fig-column .fig-missing, .fig-small .fig-missing { grid-column: 2; grid-row: 1; }
+.fig-column figcaption, .fig-small figcaption { grid-column: 1; grid-row: 1; padding-bottom: 0.4mm; }
+.fig-missing { padding: 8mm 4mm; border: 0.4pt dashed var(--hair); font: 400 8pt var(--sans); color: var(--pencil); }
+
+/* ------------------------------------------------------------ annex ---- */
+.annex { page: annex; }
+.files { width: 100%; border-collapse: collapse; font: 400 8pt/1.4 var(--sans); }
+.files th { text-align: left; font-weight: 600; padding: 1.4mm 3mm 1.4mm 0; border-top: 0.8pt solid var(--ink); border-bottom: 0.5pt solid var(--ink); }
+.files td { padding: 1.3mm 3mm 1.3mm 0; border-bottom: 0.3pt solid var(--hair); vertical-align: top; }
+.files tr:last-child td { border-bottom: 0.8pt solid var(--ink); }
+.files code { font-size: 7.4pt; overflow-wrap: anywhere; }
+.files .num { text-align: right; }
+.files .not-used td { color: var(--graphite); }
+.files thead { display: table-header-group; }
+.files tr { break-inside: avoid; }
+
+/* ----------------------------------------------------- review marks ---- */
+.review-bar { display: none; }
+.rv, .review-note, .rv-why, .review-error, .review-warnings { color: var(--review); }
+.rv { font: italic 400 7.6pt/1.3 var(--sans); margin-left: 1.5mm; }
+.hang-label.rv { margin-left: 0; color: var(--review); font-style: normal; font-weight: 500; }
+.review-note { position: relative; margin: 0 0 7mm; font: italic 400 7.8pt/1.45 var(--sans); }
+.review-note p { margin: 0 0 0.8mm; }
+.review-note .lvl-info, .review-note .rv-src { color: var(--graphite); }
+.review-note .hang-label { font-style: normal; }
+.review-note code, .rv-file, .review-error code { font: normal 400 6.6pt/1.3 var(--mono); color: var(--pencil); overflow-wrap: anywhere; }
+.rv-file { display: block; margin-top: 0.6mm; }
+.rv-why { display: block; font: italic 400 7pt/1.3 var(--sans); margin-top: 0.4mm; }
+.review-error { font: 400 8pt var(--sans); }
+.review-warnings { margin: 8mm 0 0; padding-left: 4mm; font: 400 7.8pt/1.45 var(--sans); }
+
+/* ----------------------------------------------------------- screen ---- */
+@media screen {
+  .mode-review .review-bar {
+    display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: baseline;
+    position: sticky; top: 0; z-index: 10; padding: 9px 20px;
+    background: var(--ink); color: #f2f0eb; font: 400 13px/1.4 var(--sans);
+  }
+  .review-bar strong { font-weight: 600; }
+  .review-bar .rb-missing { color: #ffb4ab; }
+  .review-bar .rb-note { color: #a9abb3; }
+  .cover { height: 297mm; }
+}
+@media screen and (max-width: 820px) {
+  .sheet { width: auto; margin: 0 0 12px; padding: 28px 16px 28px 16px; box-shadow: none; }
+  .cover { height: auto; min-height: 90vh; padding: 28px 16px; }
+  .c-head, .c-main, .c-block { position: static; width: auto; margin-bottom: 24px; }
+  .edge-key { display: none; }
+  .toc, .annex, .exercise, .sheet.toc, .sheet.annex { padding-left: 16px; }
+  .hang-label, .toc-num, .ls-n, .ex-num { position: static; display: block; width: auto; margin-bottom: 4px; }
+  .mark, .sub-l { position: static; display: inline; margin-right: 6px; }
+  .fig-full, .fig-column, .fig-small, .table.wide { margin-left: 0; display: block; }
+  .listing .hl pre code > span[id]::before { display: none; }
+}
+
+/* ------------------------------------------------------------ print ---- */
+@media print {
+  html { background: none; }
+  .sheet { width: auto; margin: 0; padding: 0; box-shadow: none; }
+  .sheet + .sheet { break-before: page; }
+  .sheet.toc, .sheet.annex { padding-left: var(--hang); }
+  .cover { height: 296.5mm; }
+}

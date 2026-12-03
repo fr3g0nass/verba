@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="Verba {{ document.meta.verba_version }}">
+<meta name="verba-mode" content="{{ mode }}">
+<title>{{ cover.title }}</title>
+<style>
+{{ css }}
+/* ---- running heads, folios and edge markers for this document ---- */
+@page { @top-left { content: {{ head_title }}; } @bottom-left { content: {{ head_student }}; } }
+@page toc { @top-right { content: {{ s.contents | css_string }}; } }
+@page annex { @top-right { content: {{ s.annex_title | css_string }}; } }
+{% if config.exercise_page_break %}{% for ex in exercises %}
+@page {{ ex.page_name }} {
+  @top-right { content: {{ ex.head }}; }
+  @right-middle { content: "{{ ex.number }}"; padding-top: {{ ex.edge_top + 1.4 }}mm;
+    background-size: 5mm {{ ex.edge_h }}mm; background-position: right 9mm top {{ ex.edge_top }}mm; }
+}
+{% endfor %}{% endif %}
+</style>
+</head>
+<body class="mode-{{ mode }}{% if config.exercise_page_break %} break-exercises{% endif %}">
+
+{% if mode == "review" %}
+{% set sm = document.summary %}
+<aside class="review-bar" aria-label="{{ s.review_title }}">
+  <strong>{{ s.review_title }}</strong>
+  <span>{{ s.complete }} {{ sm.complete }}</span>
+  <span>{{ s.partial }} {{ sm.partial }}</span>
+  <span class="rb-missing">{{ s.missing }} {{ sm.missing }}</span>
+  <span class="rb-note">{{ s.review_note }}</span>
+</aside>
+{% endif %}
+
+<section class="sheet cover">
+  <div class="c-head">
+    {% if cover.school %}<p class="c-school">{{ cover.school }}</p>{% endif %}
+    {% if cover.subject %}<p>{{ cover.subject }}</p>{% endif %}
+    {% if cover.course %}<p>{{ cover.course }}</p>{% endif %}
+  </div>
+  <div class="c-main">
+    <h1 class="c-title">{{ cover.title }}</h1>
+    {% if cover.subtitle %}<p class="c-sub">{{ cover.subtitle }}</p>{% endif %}
+  </div>
+  <table class="c-block">
+    {% set cells = people + cover_facts %}
+    {% for row in cells | batch(4) %}
+    <tr>{% for label, value in row %}<td><span class="cb-l">{{ label }}</span><span class="cb-v">{{ value }}</span></td>{% endfor %}{% for _ in range(4 - row | length) %}<td class="cb-empty"></td>{% endfor %}</tr>
+    {% endfor %}
+  </table>
+  {% if config.exercise_page_break %}{% for ex in exercises %}
+  <a class="edge-key" href="#ex-{{ ex.number }}" style="top: {{ 24 + ex.edge_top }}mm; height: {{ ex.edge_h }}mm">{{ ex.number }}</a>
+  <span class="edge-title" style="top: {{ 24 + ex.edge_top }}mm"><b>{{ ex.display_title }}</b>{% if ex.points_label %}{{ ex.points_label }}{% endif %}</span>
+  {% endfor %}{% endif %}
+</section>
+
+<nav class="sheet toc" aria-labelledby="toc-title">
+  <h2 id="toc-title" class="toc-title">{{ s.contents }}</h2>
+  <ol class="toc-list">
+    {% for ex in exercises %}
+    <li class="toc-item status-{{ ex.status }}">
+      <a href="#ex-{{ ex.number }}" class="toc-line">
+        <span class="toc-num">{{ ex.number }}</span>
+        <span class="toc-t">{{ ex.display_title }}</span>
+        {% if ex.doc_page %}<span class="leader" aria-hidden="true"></span><span class="toc-pg">{{ ex.doc_page }}</span>{% endif %}
+      </a>
+      <p class="toc-facts">{{ ex.facts | join(". ") }}{% if ex.facts %}.{% endif %}
+        {% if mode == "review" and ex.status != "complete" %}<span class="rv">{{ s[ex.status] }}</span>{% endif %}</p>
+    </li>
+    {% endfor %}
+  </ol>
+  {% if lists %}
+  <h3 class="lists-title">{{ s.lists_title }}</h3>
+  <ol class="lists">
+    {% for item in lists %}
+    <li><a href="#{{ item.id }}" class="toc-line">
+      <span class="ls-n">{{ item.name }} {{ item.number }}</span>
+      <span class="ls-t">{% if item.label %}{{ item.label }}{% else %}{{ s.exercise }} {{ item.exercise }}{% endif %}</span>
+      {% if item.page %}<span class="leader" aria-hidden="true"></span><span class="toc-pg">{{ item.page }}</span>{% endif %}
+    </a></li>
+    {% endfor %}
+  </ol>
+  {% endif %}
+</nav>
+
+<main class="sheet body">
+{% for ex in exercises %}
+<article class="exercise status-{{ ex.status }}" id="ex-{{ ex.number }}"{% if config.exercise_page_break %} style="page: {{ ex.page_name }}"{% endif %}>
+  <header class="ex-open">
+    <span class="ex-num" aria-hidden="true">{{ ex.number }}</span>
+    <h2 class="ex-title"><span class="vh">{{ s.exercise }} {{ ex.number }}. </span>{{ ex.display_title }}</h2>
+    {% if ex.facts %}<p class="ex-facts">{{ ex.facts | join(". ") }}.</p>{% endif %}
+  </header>
+
+  {% if mode == "review" and (ex.issues or ex.sources) %}
+  <div class="review-note">
+    <span class="hang-label{% if ex.status != 'complete' %} rv{% endif %}">{{ s[ex.status] }}</span>
+    {% for i in ex.issues %}<p class="lvl-{{ i.level }}">{{ i.text }}{% if i.source %} <code>{{ i.source }}</code>{% endif %}</p>{% endfor %}
+    {% if ex.sources %}<p class="rv-src">{{ s.sources }}: {% for src in ex.sources %}<code>{{ src }}</code>{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+  </div>
+  {% endif %}
+
+  {% if config.show_statements and ex.statement %}
+  <section class="statement" aria-label="{{ s.statement }}">
+    <p class="hang-label">{{ s.statement }}{% if ex.page %}<span class="hl-sub">{{ s.statement_page.format(n=ex.page) }}</span>{% endif %}</p>
+    {{ ex.statement_html }}
+  </section>
+  {% endif %}
+
+  <div class="answer">
+    <p class="hang-label">{{ s.answer }}</p>
+    {% if ex.status == "missing" %}
+    <p class="no-answer">{{ s.no_answer }}</p>
+    {% endif %}
+    {% for b in ex.rendered %}
+    {% if b.kind == "text" %}
+    <div class="prose">{{ b.html }}</div>
+    {% elif b.kind == "code" %}
+    <figure class="listing" id="listing-{{ b.number }}">
+      <figcaption><span class="hang-label">{{ s.listing }} {{ b.number }}</span><span class="ls-file">{{ b.name }}</span><span class="ls-lang">{{ b.language }}</span></figcaption>
+      {{ b.html }}
+    </figure>
+    {% elif b.kind == "figure" %}
+    <figure class="fig fig-{{ b.layout }}" id="figure-{{ b.number }}">
+      {% if b.src %}
+      <img src="{{ b.src }}" alt="{{ b.caption or (s.figure ~ ' ' ~ b.number) }}" style="width: {{ b.width }}mm">
+      {% else %}
+      <div class="fig-missing">{{ s.unsupported_image }}</div>
+      {% endif %}
+      <figcaption><span class="fig-n">{{ s.figure }} {{ b.number }}</span>{% if b.caption %}<span class="fig-c">{{ b.caption }}</span>{% endif %}{% if mode == "review" %}<code class="rv-file">{{ b.source }}</code>{% endif %}</figcaption>
+    </figure>
+    {% elif b.kind == "error" and mode == "review" %}
+    <p class="review-error">{{ b.message }} <code>{{ b.source }}</code></p>
+    {% endif %}
+    {% endfor %}
+  </div>
+</article>
+{% endfor %}
+</main>
+
+{% if annex or (mode == "review" and warnings) %}
+<section class="sheet annex" style="page: annex">
+  <h2 class="annex-title">{{ s.annex_title }}</h2>
+  {% if annex %}
+  <table class="files">
+    <thead><tr><th>{{ s.col_file }}</th><th>{{ s.col_exercise }}</th><th>{{ s.col_type }}</th><th>{{ s.col_status }}</th></tr></thead>
+    <tbody>
+    {% for r in annex %}
+      <tr{% if r.note %} class="not-used"{% endif %}><td><code>{{ r.path }}</code>{% if r.note and mode == "review" %}<span class="rv-why">{{ r.note }}</span>{% endif %}</td><td class="num">{{ r.exercise }}</td><td>{{ r.type }}</td><td>{{ r.status }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+  {% if mode == "review" and warnings %}
+  <ul class="review-warnings">{% for w in warnings %}<li>{{ w }}</li>{% endfor %}</ul>
+  {% endif %}
+</section>
+{% endif %}
+</body>
+</html>

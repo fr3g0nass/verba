@@ -1,6 +1,6 @@
 # 0007 — Vista previa HTML (línea académica)
 
-- **Estado:** aceptada · 2026-12-03
+- **Estado:** aceptada · 2026-12-03 · la plantilla visual queda sustituida por [0008](0008-sistema-editorial.md)
 
 ## Decisión
 - **Entrada:** el modelo `verba.document/1` (ya corregido por la skill), no la

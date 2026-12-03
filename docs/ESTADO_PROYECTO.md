@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-**Versión:** 0.3.0 · **Fase actual:** 4 — Vista previa HTML (completada) · **Actualizado:** 2026-12-03
+**Versión:** 0.3.0 (+ sistema editorial sin publicar) · **Fase actual:** cierre del diseño (completado, sin commit) · **Actualizado:** 2026-12-03
 **Repositorio:** https://github.com/fr3g0nass/verba
 
 ## Hecho
@@ -9,18 +9,24 @@
 - **Fase 2:** `verba analyze` (enunciado, ejercicios, inventario,
   emparejamiento). Ajustado con PDF reales. Decisión 0005.
 - **Fase 3:** `verba validate` y `verba model` (`verba.document/1`). Decisión 0006.
-- **Fase 4:** `verba preview` (línea académica). Decisión [0007](decisiones/0007-vista-previa-html.md).
-  - `preview.py` + `templates/academic/` (Jinja2 + CSS de pantalla e impresión).
-  - `highlight.py` (Pygments, paleta propia), `config.py` (`verba.toml`),
-    `i18n.py` (es/ca/en + detección de idioma).
-  - Modo revisión y modo `--final`; extracción de imágenes de DOCX; numeración
-    de figuras y listados; capturas a tamaño real o reducidas a la columna.
-  - Skill: fase de vista previa + `references/preview.md`.
-  - 63 tests; ruff limpio. Revisión visual en navegador con dos ejemplos.
+- **Fase 4:** `verba preview` (modo revisión y final). Decisión 0007.
+- **Cierre del diseño:** sistema editorial definitivo. Decisión
+  [0008](decisiones/0008-sistema-editorial.md), especificación
+  [SISTEMA_VISUAL.md](SISTEMA_VISUAL.md).
+  - Plantilla `templates/editorial/`, fuentes IBM Plex incluidas (OFL, `NOTICE.md`).
+  - Cabeceras, folios y marcador lateral con cajas de margen y páginas con nombre.
+  - Índice con páginas reales (dos pasadas) y anexo de archivos.
+  - `verba/text.py`: UTF-16, CP850, normalización de texto de PDF/DOCX.
+  - Escape de Markdown en DOCX; título de ejercicio en la línea siguiente.
+  - Evidencias colocadas tras su apartado cuando el nombre del archivo lo declara.
+  - `tools/proof.py`: PDF con Edge/Chrome + imágenes por página + control de fuentes.
+  - 81 tests; ruff limpio. Revisión visual página a página con dos casos
+    (ACTIVITAT 4 en catalán con capturas; práctica de Python en castellano sin capturas).
 
 ## No hecho (a propósito)
-PDF, números de página en el índice, cabecera/pie, fuentes empaquetadas,
-línea técnica, ejemplo en el repo, capturas para el README, GIFs.
+Comando de PDF para el usuario (`verba build`), aprobación en el flujo de PDF,
+línea técnica separada (el sistema único cubre ambos usos), ejemplo en el repo,
+capturas para el README, GIFs.
 
 ## Fases
 | Fase | Alcance | Estado |
@@ -28,30 +34,29 @@ línea técnica, ejemplo en el repo, capturas para el README, GIFs.
 | 1 | Fundación | ✅ |
 | 2 | Análisis (`verba analyze`) | ✅ |
 | 3 | Validación + modelo de documento (`verba validate`, `verba model`) | ✅ |
-| 4 | Vista previa HTML, línea académica (`verba preview`) | ✅ |
-| 5 | PDF con Playwright tras aprobación (`verba build`): números de página en el índice, cabecera/pie, fuentes empaquetadas, comprobación visual de páginas | ⏳ siguiente |
-| 6 | Línea técnica, ejemplo, capturas, GIFs, release | — |
+| 4 | Vista previa HTML (`verba preview`) | ✅ |
+| 4b | Sistema editorial definitivo | ✅ (pendiente de commit) |
+| 5 | PDF tras aprobación (`verba build`): Playwright o navegador local, reutilizando las dos pasadas de `tools/proof.py` | ⏳ siguiente |
+| 6 | Ejemplo público, capturas, GIFs, release | — |
 
 ## Pendientes / riesgos
-- La vista previa carga las fuentes de Google Fonts (sin red: fuentes del
-  sistema). Empaquetarlas en Fase 5 para un PDF reproducible.
-- En pantalla el cuerpo es una hoja continua; la paginación real se verá en el PDF.
-- Probado con 2 enunciados reales en catalán; faltan muestras en castellano y
-  con subapartados (a, b, 2.1), que aún no se separan.
-- Detección de "pide captura/código" por palabras clave.
-- Los avisos técnicos del motor (warnings) siguen en inglés.
+- En pantalla la vista previa no está paginada; la paginación real solo se ve en el PDF.
+- Las capturas sin apartado en el nombre del archivo van al final de la respuesta.
+- La detección de «pide captura/código» es por palabras clave.
+- Subapartados del enunciado (a, b) se muestran, pero no se separan en el modelo.
 - Licencia AGPL de PyMuPDF: documentar antes de la primera release (0002).
 - La carpeta local se llama `verva`; paquete y marca son `verba`.
 
 ## Estructura
 ```
 verva/
-├── src/verba/            cli · analyze · assignment · naming · content · validate ·
-│                         document · preview · highlight · config · i18n
-│   └── templates/academic/   document.html.j2 · style.css
+├── src/verba/            cli · analyze · assignment · naming · content · text ·
+│                         validate · document · preview · highlight · config · i18n
+│   └── templates/        editorial/ (document.html.j2, style.css) · fonts/ (IBM Plex + licencia)
 ├── skills/verba/         SKILL.md + references/ (file-matching, validation, preview)
+├── tools/proof.py        prueba visual: PDF + páginas en imagen + fuentes
 ├── tests/                conftest (fixtures) + tests por módulo
-├── docs/                 estado, identidad, decisiones (0001–0007)
+├── docs/                 estado, identidad, sistema visual, decisiones (0001–0008)
 ├── assets/brand/
-└── pyproject.toml · README.md · CHANGELOG.md · CONTRIBUTING.md · LICENSE
+└── pyproject.toml · README.md · CHANGELOG.md · CONTRIBUTING.md · LICENSE · NOTICE.md
 ```

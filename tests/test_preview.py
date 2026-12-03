@@ -1,6 +1,7 @@
 import hashlib
 import json
 import re
+from pathlib import Path
 
 import docx
 import pytest
@@ -13,9 +14,9 @@ from verba.config import Config, load
 from verba.i18n import detect_language
 
 
-def _render(root, mode="review", config=None, doc=None):
+def _render(root, mode="review", config=None, doc=None, page_map=None):
     doc = doc or document.build(analyze(root))
-    index = preview.write(doc, root / "out" / "preview", config or Config(), mode)
+    index = preview.write(doc, root / "out" / "preview", config or Config(), mode, page_map)
     return index, index.read_text(encoding="utf-8")
 
 
@@ -32,21 +33,24 @@ def test_review_preview_structure(activity):
 
     assert _hashes(activity) == before  # student files untouched
     assert index == activity / "out" / "preview" / "index.html"
+    assert html.startswith('<!doctype html>\n<html lang="es">\n<head>\n<meta charset="utf-8">')
 
-    # teacher's order
+    # teacher's order, one named page per exercise for running heads
     positions = [html.index(f'id="ex-{n}"') for n in (1, 2, 3, 4)]
     assert positions == sorted(positions)
+    assert 'style="page: ex2"' in html and "@page ex2 {" in html
     # figures numbered 1..N in document order, copied as assets
     numbers = [int(n) for n in re.findall(r'id="figure-(\d+)"', html)]
-    assert numbers == list(range(1, len(numbers) + 1)) and len(numbers) == 3
-    assert sorted(p.name for p in (index.parent / "assets").iterdir()) == [
-        "fig-001.png", "fig-002.png", "fig-003.png",
-    ]
-    # no caption invented: label only
-    assert 'class="caption"' not in html
+    assert numbers == [1, 2, 3]
+    assets = index.parent / "assets"
+    assert sorted(p.name for p in assets.glob("fig-*")) == ["fig-001.png", "fig-002.png", "fig-003.png"]
+    # bundled fonts travel with the preview; nothing loads from the network
+    assert len(list((assets / "fonts").glob("*.ttf"))) == 10
+    assert "fonts.googleapis" not in html
+    # no caption invented
+    assert 'class="fig-c"' not in html
     # syntax highlighting + numbered listings
-    assert 'id="listing-1"' in html and 'class="hl"' in html
-    assert re.search(r'<span class="k">SELECT</span>', html)
+    assert 'id="listing-1"' in html and re.search(r'<span class="k">SELECT</span>', html)
     # review marks and unmatched files are visible
     assert 'class="review-bar"' in html
     assert "notas.txt" in html and "ejercicio-07.png" in html
@@ -58,9 +62,18 @@ def test_final_mode_hides_review_but_not_missing_exercises(tmp_path):
     touch(tmp_path / "ejercicio-1.md", "Respuesta con el texto del alumno.")
     _, html = _render(tmp_path, mode="final")
 
-    assert 'class="review-bar"' not in html and 'class="review-src"' not in html
+    assert 'class="review-bar"' not in html and 'class="rv-file"' not in html
     assert 'id="ex-2"' in html
     assert "No se ha encontrado ninguna respuesta para este ejercicio." in html
+
+
+def test_contents_use_real_page_numbers(activity):
+    _, html = _render(activity, mode="final")
+    assert 'class="toc-pg"' not in html  # no numbers without a print pass
+    pages = {"ex-1": 3, "ex-2": 4, "ex-3": 4, "ex-4": 6, "figure-1": 3, "pages": 7}
+    _, html = _render(activity, mode="final", page_map=pages)
+    assert '<span class="toc-pg">6</span>' in html
+    assert '<span class="cb-v">7</span>' in html  # page count on the cover
 
 
 def test_docx_embedded_image_is_extracted(tmp_path):
@@ -74,7 +87,7 @@ def test_docx_embedded_image_is_extracted(tmp_path):
 
     index, html = _render(tmp_path)
     assert (index.parent / "assets" / "fig-001.png").is_file()
-    assert f'style="width: {preview.COLUMN_PX}px"' in html  # scaled to the column
+    assert 'class="fig fig-full"' in html and 'style="width: 160.0mm"' in html
     assert "Configuración aplicada:" in html
 
 
@@ -91,7 +104,6 @@ def test_cover_shows_only_configured_fields(activity):
     assert "Anna Puig" in html and "Bases de dades" in html
     assert "Alumne/a" in html and "Professor/a" not in html  # empty field omitted
     assert '<html lang="ca">' in html
-    # verba.toml is not reported as an unmatched student file
     assert "verba.toml" not in [f.path.name for f in analyze(activity).files]
 
 
@@ -99,13 +111,13 @@ def test_markdown_is_safe_and_structured(tmp_path):
     make_pdf(tmp_path / "enunciado.pdf", ["Ejercicio 1\nExplica."])
     touch(
         tmp_path / "ejercicio-1.md",
-        "# Titulo\n\n<script>alert(1)</script>\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\n"
+        "# Titulo\n\n<script>alert(1)</script>\n\n| a | b |\n|---|---|\n| 1 | 2,5 |\n\n"
         "```python\nprint('x')\n```\n",
     )
     _, html = _render(tmp_path)
     assert "<script>alert(1)</script>" not in html
     assert "<h3>Titulo</h3>" in html
-    assert "<table>" in html
+    assert '<figure class="table" id="table-1">' in html and '<td class="num">2,5</td>' in html
     assert '<span class="nb">print</span>' in html
 
 
@@ -113,7 +125,7 @@ def test_caption_from_model_is_used(activity):
     doc = document.build(analyze(activity))
     doc["exercises"][0]["blocks"][1]["caption"] = "Diagrama entregado"
     _, html = _render(activity, doc=doc)
-    assert '<span class="caption">. Diagrama entregado</span>' in html
+    assert '<span class="fig-c">Diagrama entregado</span>' in html
 
 
 def test_output_must_not_contain_activity(activity):
@@ -126,17 +138,57 @@ def test_output_must_not_contain_activity(activity):
 
 @pytest.mark.parametrize(
     "size, expected",
-    [((300, 200), 300), ((1920, 1080), preview.COLUMN_PX), ((800, 2400), 226)],
+    [
+        ((300, 200), ("small", 63.5)),     # small crop: real size, never enlarged
+        ((1920, 1080), ("full", 160.0)),   # wide screenshot: full measure
+        ((700, 500), ("column", 122.0)),   # medium window: reading column
+        ((520, 560), ("small", 80.0)),     # dialog
+        ((800, 2400), ("small", 56.7)),    # phone: limited by height
+    ],
 )
-def test_display_width(size, expected):
-    assert preview.display_width(*size) == expected
+def test_figure_layout(size, expected):
+    assert preview.figure_layout(*size) == expected
 
 
-def test_statement_reflow():
-    text = "Crea un perfil mobil per a\nl'usuari alumne.\nDesprés:\na) Inicia sessio\nb) Comprova"
+def test_statement_reflow_and_marks():
+    text = "Crea un perfil mobil per a\nl'usuari alumne.\nDesprés:\na) Inicia sessio\n7. Comprova"
     html = str(preview.statement_html(text))
-    assert html.count("<p>") == 4
+    assert html.count("<p") == 4
     assert "<p>Crea un perfil mobil per a l&#39;usuari alumne.</p>" in html
+    assert '<span class="mark">a)</span>Inicia sessio' in html
+    assert '<span class="mark">7.</span>Comprova' in html  # teacher's own numbering kept
+
+
+def test_arrange_places_tagged_files_after_their_section():
+    text = {"type": "text", "format": "markdown", "source": "ex1.md",
+            "text": "## a) Disc\n\nFet.\n\n## b) Recurs\n\nFet també."}
+    img_b = {"type": "image", "source": "ex1b.png", "part": "b"}
+    img_a = {"type": "image", "source": "ex1a.png", "part": "a"}
+    free = {"type": "image", "source": "ex1.png"}
+    out = preview.arrange([text, img_b, img_a, free])
+    assert [b.get("section") or b["source"] for b in out] == ["a", "ex1a.png", "b", "ex1b.png", "ex1.png"]
+    # a tag without a matching section changes nothing
+    lone = {"type": "image", "source": "ex1c.png", "part": "c"}
+    assert preview.arrange([free, lone]) == [free, lone]
+
+
+def test_answer_letters_hang_and_lists_stay_together(tmp_path):
+    make_pdf(tmp_path / "enunciado.pdf", ["Ejercicio 1\nExplica."])
+    touch(tmp_path / "ejercicio-1.md", "## a) Primero\n\n- uno\n- dos\n")
+    touch(tmp_path / "ejercicio-1b.txt", "b) Segundo apartado.")
+    _, html = _render(tmp_path)
+    assert '<h4 class="sub"><span class="sub-l">a</span>Primero</h4>' in html
+    assert '<ul class="short">' in html
+    assert '<p class="sub-p"><span class="sub-l">b</span>Segundo apartado.</p>' in html
+
+
+def test_without_page_breaks_there_are_no_named_pages(activity):
+    _, html = _render(activity, config=Config(exercise_page_break=False))
+    assert "@page ex1" not in html and 'style="page: ex1"' not in html
+
+
+def test_css_string_escapes():
+    assert str(preview.css_string('Diu "hola"\\n')) == '"Diu \\"hola\\"\\\\n"'
 
 
 def test_review_messages_follow_document_language(activity):
@@ -154,7 +206,7 @@ def test_docx_lists_stay_tight(tmp_path):
     d.add_paragraph("uno", style="List Bullet")
     d.add_paragraph("dos", style="List Bullet")
     d.save(tmp_path / "a.docx")
-    [block] = read_blocks(tmp_path, __import__("pathlib").Path("a.docx"), "answer")
+    [block] = read_blocks(tmp_path, Path("a.docx"), "answer")
     assert block["text"] == "Pasos:\n\n- uno\n- dos"
 
 

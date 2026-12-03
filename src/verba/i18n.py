@@ -7,7 +7,7 @@ from collections import Counter
 
 from verba.naming import fold
 
-STRINGS: dict[str, dict[str, str]] = {
+STRINGS: dict[str, dict[str, object]] = {
     "es": {
         "exercise": "Ejercicio", "statement": "Enunciado", "contents": "Índice",
         "figure": "Figura", "listing": "Listado", "point": "punto", "points": "puntos",
@@ -19,6 +19,16 @@ STRINGS: dict[str, dict[str, str]] = {
         "complete": "Completo", "partial": "Parcial", "missing": "Sin respuesta",
         "unmatched": "Archivos sin asignar", "sources": "Archivos",
         "unsupported_image": "Imagen en un formato que el navegador no puede mostrar",
+        "answer": "Respuesta", "table": "Tabla", "statement_page": "pág. {n} del enunciado",
+        "n_parts": ("apartado", "apartados"), "n_figures": ("figura", "figuras"),
+        "n_tables": ("tabla", "tablas"), "n_listings": ("listado", "listados"),
+        "lists_title": "Figuras, tablas y listados",
+        "cover_answered": "Ejercicios con respuesta", "cover_points": "Puntos",
+        "cover_pages": "Páginas",
+        "annex_title": "Anexo. Archivos de la entrega", "col_file": "Archivo",
+        "col_exercise": "Ejercicio", "col_type": "Tipo", "col_status": "Estado",
+        "role_answer": "respuesta", "role_code": "código", "role_screenshot": "captura",
+        "file_included": "incluido", "file_not_used": "no incluido",
     },
     "ca": {
         "exercise": "Exercici", "statement": "Enunciat", "contents": "Índex",
@@ -31,6 +41,16 @@ STRINGS: dict[str, dict[str, str]] = {
         "complete": "Complet", "partial": "Parcial", "missing": "Sense resposta",
         "unmatched": "Fitxers sense assignar", "sources": "Fitxers",
         "unsupported_image": "Imatge en un format que el navegador no pot mostrar",
+        "answer": "Resposta", "table": "Taula", "statement_page": "pàg. {n} de l'enunciat",
+        "n_parts": ("apartat", "apartats"), "n_figures": ("figura", "figures"),
+        "n_tables": ("taula", "taules"), "n_listings": ("llistat", "llistats"),
+        "lists_title": "Figures, taules i llistats",
+        "cover_answered": "Exercicis amb resposta", "cover_points": "Punts",
+        "cover_pages": "Pàgines",
+        "annex_title": "Annex. Fitxers del lliurament", "col_file": "Fitxer",
+        "col_exercise": "Exercici", "col_type": "Tipus", "col_status": "Estat",
+        "role_answer": "resposta", "role_code": "codi", "role_screenshot": "captura",
+        "file_included": "inclòs", "file_not_used": "no inclòs",
     },
     "en": {
         "exercise": "Exercise", "statement": "Statement", "contents": "Contents",
@@ -43,6 +63,16 @@ STRINGS: dict[str, dict[str, str]] = {
         "complete": "Complete", "partial": "Partial", "missing": "No answer",
         "unmatched": "Unassigned files", "sources": "Files",
         "unsupported_image": "Image in a format browsers cannot display",
+        "answer": "Answer", "table": "Table", "statement_page": "p. {n} of the assignment",
+        "n_parts": ("part", "parts"), "n_figures": ("figure", "figures"),
+        "n_tables": ("table", "tables"), "n_listings": ("listing", "listings"),
+        "lists_title": "Figures, tables and listings",
+        "cover_answered": "Exercises answered", "cover_points": "Points",
+        "cover_pages": "Pages",
+        "annex_title": "Appendix. Submitted files", "col_file": "File",
+        "col_exercise": "Exercise", "col_type": "Type", "col_status": "Status",
+        "role_answer": "answer", "role_code": "code", "role_screenshot": "screenshot",
+        "file_included": "included", "file_not_used": "not included",
     },
 }
 

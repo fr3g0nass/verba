@@ -16,8 +16,9 @@ Example::
     date    = "3 de desembre de 2026"
 
     [layout]
-    exercise_page_break = false   # start every exercise on a new page
+    exercise_page_break = true    # start every exercise on a new page
     show_statements     = true    # print the teacher's statement above each answer
+    annex_files         = true    # closing annex listing the submitted files
 
 Only what the user writes here appears on the cover: nothing is guessed.
 """
@@ -38,8 +39,9 @@ LANGUAGES = ("es", "ca", "en")
 class Config:
     language: str | None = None
     cover: dict[str, str] = field(default_factory=dict)
-    exercise_page_break: bool = False
+    exercise_page_break: bool = True
     show_statements: bool = True
+    annex_files: bool = True
     warnings: list[str] = field(default_factory=list)
 
 
@@ -64,8 +66,9 @@ def load(path: Path | None) -> Config:
             cfg.cover[key] = str(value).strip()
 
     layout = data.pop("layout", {})
-    cfg.exercise_page_break = bool(layout.pop("exercise_page_break", False))
+    cfg.exercise_page_break = bool(layout.pop("exercise_page_break", True))
     cfg.show_statements = bool(layout.pop("show_statements", True))
+    cfg.annex_files = bool(layout.pop("annex_files", True))
     cfg.warnings += [f"unknown layout option '{k}'" for k in layout]
     cfg.warnings += [f"unknown setting '{k}'" for k in data]
     return cfg
