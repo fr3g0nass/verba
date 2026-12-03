@@ -1,0 +1,22 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Salidas generadas por Verba
+out/
+*.verba-preview.html
+
+# Entregas reales de usuarios (no subir trabajos personales)
+workspace/
+
+.DS_Store
+Thumbs.db
+.claude/settings.local.json

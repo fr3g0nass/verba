@@ -1,0 +1,44 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "verba"
+version = "0.0.1"
+description = "An open-source document generation toolkit powered by Claude Code."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "Verba contributors" }]
+keywords = ["pdf", "documents", "academic", "claude-code", "skill"]
+classifiers = [
+  "Development Status :: 1 - Planning",
+  "Programming Language :: Python :: 3",
+  "Topic :: Text Processing :: Markup :: HTML",
+]
+# Dependencias del motor. Ver docs/decisiones/0002-dependencias.md
+# Aún no se usan en código (Fase 1); se declaran para fijar la base.
+dependencies = [
+  "pymupdf>=1.24",      # lectura de enunciados y respuestas en PDF
+  "python-docx>=1.1",   # lectura de respuestas en DOCX
+  "pillow>=10.4",       # inspección y normalización de capturas
+  "jinja2>=3.1",        # plantillas HTML (vista previa y PDF)
+  "playwright>=1.47",   # HTML -> PDF con Chromium
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+verba = "verba.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/verba"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

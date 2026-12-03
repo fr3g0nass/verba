@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" role="img" aria-labelledby="t d">
+  <title id="t">Verba</title>
+  <desc id="d">Verba wordmark: from raw work to refined documents.</desc>
+  <rect width="1280" height="320" fill="#16181D"/>
+  <!-- Mark: scattered fragments resolving into one aligned page -->
+  <g transform="translate(120 96)">
+    <rect x="0"  y="8"   width="34" height="10" fill="#F2F0EB" opacity=".35"/>
+    <rect x="14" y="36"  width="22" height="10" fill="#F2F0EB" opacity=".35"/>
+    <rect x="4"  y="64"  width="30" height="10" fill="#F2F0EB" opacity=".35"/>
+    <rect x="18" y="92"  width="16" height="10" fill="#F2F0EB" opacity=".35"/>
+    <rect x="60" y="0"   width="8"  height="128" fill="#5B5BF7"/>
+    <rect x="88" y="8"   width="40" height="10" fill="#F2F0EB"/>
+    <rect x="88" y="36"  width="40" height="10" fill="#F2F0EB"/>
+    <rect x="88" y="64"  width="40" height="10" fill="#F2F0EB"/>
+    <rect x="88" y="92"  width="24" height="10" fill="#F2F0EB"/>
+  </g>
+  <text x="300" y="186" fill="#F2F0EB" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif"
+        font-size="112" font-weight="600" letter-spacing="-4">verba</text>
+  <text x="304" y="232" fill="#9A9CA5" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace"
+        font-size="22">From raw work to refined documents.</text>
+  <rect x="304" y="252" width="56" height="3" fill="#5B5BF7"/>
+</svg>
