@@ -12,7 +12,9 @@
   - `analyze.py`: inventario, roles, detección del enunciado, emparejamiento,
     `superseded`, `unmatched` con motivo, JSON `verba.analysis/1`.
   - Skill actualizada para usar el comando. Decisión [0005](decisiones/0005-deteccion-ejercicios.md).
-  - 37 tests (fixtures PDF/DOCX generados en el test); ruff limpio.
+  - 39 tests (fixtures PDF/DOCX generados en el test); ruff limpio.
+  - Ajustado tras probar con PDF reales: familias de palabras clave, `points`,
+    enunciado en la línea del encabezado.
 
 ## No hecho (a propósito)
 Informe de completitud, modelo de documento, extracción del texto de las
@@ -29,7 +31,8 @@ respuestas, plantillas HTML, PDF, ejemplo, capturas, GIFs. Chromium no instalado
 | 6 | Línea técnica, ejemplo, capturas, GIFs, release | — |
 
 ## Pendientes / riesgos
-- **Probar `analyze` con enunciados reales** de profesores (solo hay tests sintéticos).
+- Probado con 2 enunciados reales + 3 PDF no-enunciado (ver 0005). Faltan más
+  muestras: enunciados en castellano y con subapartados.
 - Subapartados (a, b, 2.1) no se separan aún en el enunciado.
 - Licencia AGPL de PyMuPDF: documentar antes de la primera release (0002).
 - Índice con números de página en Chromium: dos pasadas vs Paged.js (Fase 5).

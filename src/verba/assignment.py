@@ -3,9 +3,11 @@
 Heuristic, in two passes:
 
 1. **keyword** — lines that start with an exercise word and a number
-   ("Ejercicio 3: ...", "Exercici 2 —", "Activity 4."). A number is accepted
-   only if it is greater than the last accepted one, which filters back
-   references such as "Ejercicio 1 ya resuelto" further down.
+   ("Ejercicio 3: ...", "EXERCICI 2 (2 punts)", "Activity 4."). Each word
+   family (exercise, activity, question…) is tried separately and the one with
+   most headings wins, so a document title like "ACTIVITAT 4 – …" does not
+   hide "EXERCICI 1..3". A number is accepted only if it is greater than the
+   last accepted one, which filters back references ("Ejercicio 1 ya visto").
 2. **numbered** — fallback when no keyword heading exists: lines like
    "1. Title" / "2) Title", accepted only as a strict 1, 2, 3… sequence.
 
@@ -20,14 +22,31 @@ from pathlib import Path
 
 import pymupdf
 
-from verba.naming import HEADING_WORDS, fold
+from verba.naming import fold
 
-_KW_HEADING_RE = re.compile(
-    rf"^\s*(?:{'|'.join(sorted(HEADING_WORDS, key=len, reverse=True))})"
-    r"\s*(?:n\.?o\.?\s*)?0*(?P<n>\d{1,3})(?![\d.]\d)\s*[.):\-–—]?\s*(?P<title>.*)$"
+# Tie-break priority follows this order.
+_FAMILIES = (
+    ("ejercicio", "exercici", "exercise"),
+    ("actividad", "activitat", "activity"),
+    ("pregunta", "question"),
+    ("apartado", "apartat"),
+    ("problema", "problem"),
+    ("tarea", "tasca", "task"),
 )
+_KW_HEADING_RES = [
+    re.compile(
+        rf"^\s*(?:{'|'.join(words)})\s*(?:n\.?o\.?\s*)?0*(?P<n>\d{{1,3}})(?![\d.]\d)"
+        r"\s*[.):\-–—]*\s*(?P<title>.*)$"
+    )
+    for words in _FAMILIES
+]
 _NUM_HEADING_RE = re.compile(r"^\s*0*(?P<n>\d{1,2})\s*[.)]\s+(?P<title>\S.*)$")
-_TITLE_MAX = 160
+_POINTS_RE = re.compile(
+    r"\(\s*(?P<p>\d+(?:[.,]\d+)?)\s*(?:punts?|puntos?|points?|pts?)\.?\s*\)", re.IGNORECASE
+)
+# A heading "title" longer than this is really the statement on the same line.
+_TITLE_MAX = 70
+_TITLE_WORDS = 8
 
 
 @dataclass
@@ -36,11 +55,13 @@ class Exercise:
     title: str | None
     statement: str
     page: int  # 1-based
+    points: float | None = None
 
     def to_dict(self) -> dict:
         return {
             "number": self.number,
             "title": self.title,
+            "points": self.points,
             "page": self.page,
             "statement": self.statement,
         }
@@ -86,7 +107,8 @@ def extract(pdf: Path) -> Assignment:
     title = next((t.strip() for _, t in lines if t.strip()), None)
 
     method = "keyword"
-    heads = _headings(lines, _KW_HEADING_RE, strict=False)
+    # max() keeps the first family on ties, so _FAMILIES order is the priority.
+    heads = max((_headings(lines, rx, strict=False) for rx in _KW_HEADING_RES), key=len)
     if not heads:
         method = "numbered"
         heads = _headings(lines, _NUM_HEADING_RE, strict=True)
@@ -97,8 +119,15 @@ def extract(pdf: Path) -> Assignment:
     for k, (i, n, head_title) in enumerate(heads):
         end = heads[k + 1][0] if k + 1 < len(heads) else len(lines)
         body = "\n".join(t for _, t in lines[i + 1 : end]).strip()
+        points = None
+        if m := _POINTS_RE.search(head_title):
+            points = float(m.group("p").replace(",", "."))
+            head_title = (head_title[: m.start()] + head_title[m.end() :]).strip(" -:.")
+        if len(head_title) > _TITLE_MAX or len(head_title.split()) > _TITLE_WORDS:
+            # Statement written on the heading line; a leading "(…)" is the title.
+            m = re.match(r"\((?P<t>[^()]{3,60})\)\s*(?P<rest>.*)", head_title)
+            rest = m.group("rest") if m else head_title
+            body, head_title = f"{rest}\n{body}".strip(), (m.group("t").strip() if m else "")
         body = re.sub(r"\n{3,}", "\n\n", body)
-        exercises.append(
-            Exercise(n, head_title[:_TITLE_MAX] or None, body, lines[i][0])
-        )
-    return Assignment(pdf, pages, title[:_TITLE_MAX] if title else None, method, exercises)
+        exercises.append(Exercise(n, head_title or None, body, lines[i][0], points))
+    return Assignment(pdf, pages, title[:160] if title else None, method, exercises)

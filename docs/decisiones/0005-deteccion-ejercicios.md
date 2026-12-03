@@ -26,4 +26,14 @@ alumno, sin gastar tokens del modelo en lo que es mecánico.
 - Enunciados sin encabezados reconocibles → `detection: "none"`; los ejercicios
   se infieren de los nombres de archivo y la skill avisa.
 - Pillow aún no se usa (llegará con el maquetado de capturas).
-- Aún no se ha probado con enunciados reales de profesores: pendiente.
+
+## Prueba con PDF reales (2026-12-03)
+Cinco PDF académicos locales (no incluidos en el repo). Hallazgos y ajustes:
+- El título "ACTIVITAT 4 – …" se tomaba como ejercicio 4 y ocultaba
+  "EXERCICI 1..3" → cada familia de palabras se evalúa por separado; gana la
+  que tiene más encabezados.
+- `Exercici 2.- (tema)Enunciado…` → separadores múltiples; un "título" largo
+  pasa al enunciado y un `(…)` inicial se usa como título.
+- `(2 punts)` → campo `points`.
+- Apuntes de teoría y entregas terminadas dan secciones con `numbered` o
+  `none`: el modo numerado es de baja confianza y la skill lo confirma.

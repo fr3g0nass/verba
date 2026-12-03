@@ -24,8 +24,10 @@ Several candidates at any step → the engine warns; ask the user.
 **Exercises in the assignment:** lines starting with an exercise word +
 number (`Ejercicio 3: …`), accepted only in increasing order (back references
 are skipped). Without those, a strict `1.` `2.` `3.` sequence. Sub-parts stay
-inside the exercise statement. `detection: "none"` → exercises are inferred
-from filenames; tell the user.
+inside the exercise statement; `(2 punts)` becomes `points`.
+`detection: "numbered"` is low confidence (theory notes and finished reports
+also have numbered sections): show the list and confirm it with the user.
+`detection: "none"` → exercises are inferred from filenames; tell the user.
 
 **Folders:** a file inside `ejercicio-02/` belongs to exercise 2 unless its own
 name says otherwise. Hidden folders, `out/`, Office lock files (`~$…`) are ignored.

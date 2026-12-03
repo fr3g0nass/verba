@@ -25,6 +25,42 @@ def test_accents_and_catalan(tmp_path):
     assert [(e.number, e.title) for e in a.exercises] == [(1, "Àrees"), (2, None)]
 
 
+def test_document_title_does_not_hide_exercises(tmp_path):
+    # Real-world layout: activity title on page 1, EXERCICI headings after it.
+    pdf = make_pdf(
+        tmp_path / "act4.pdf",
+        [
+            "ACTIVITAT 4 - Perfils mobils i\nobligatoris\nIntroduccio.",
+            "EXERCICI 1 (2 punts)\nCrea un perfil.\nEXERCICI 2 (2,5 punts)\nCopia'l.",
+            "EXERCICI 3 (3 punts)\nComprova.\n7. Ara ja pots entrar a la carpeta",
+        ],
+    )
+    a = extract(pdf)
+    assert [(e.number, e.title, e.points) for e in a.exercises] == [
+        (1, None, 2.0), (2, None, 2.5), (3, None, 3.0),
+    ]
+    assert "7. Ara ja pots" in a.exercises[2].statement
+
+
+def test_statement_on_heading_line_is_kept(tmp_path):
+    # Real-world layout: theory sections "1."-"5." first, then one exercise
+    # whose statement starts on the heading line after ".-".
+    long = "Realitza un programa Java que creï un fitxer binari"
+    pdf = make_pdf(
+        tmp_path / "ex2.pdf",
+        [
+            "1. FileInputStream\nteoria\n2. ObjectInputStream\nteoria",
+            f"Exercici 2.- (fitxers serialitzables){long}\nMes.\nExercici 3: {long}",
+        ],
+    )
+    a = extract(pdf)
+    assert a.method == "keyword"
+    ex2, ex3 = a.exercises
+    assert (ex2.number, ex2.title) == (2, "fitxers serialitzables")
+    assert ex2.statement.startswith("Realitza un programa Java")
+    assert ex3.title is None and ex3.statement == long
+
+
 def test_numbered_fallback_requires_sequence(tmp_path):
     pdf = make_pdf(
         tmp_path / "e.pdf",

@@ -6,6 +6,15 @@ versioning follows [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- A document title such as "ACTIVITAT 4 – …" no longer hides the real
+  "EXERCICI 1..3" headings: each keyword family is evaluated separately.
+- Statements written on the heading line (`Exercici 2.- (tema)Realitza…`) are
+  kept in the statement instead of becoming a huge title.
+
+### Added
+- `points` per exercise, parsed from headings like `EXERCICI 1 (2 punts)`.
+
 ## [0.1.0] — 2026-12-03
 
 ### Added
