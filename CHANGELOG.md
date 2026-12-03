@@ -6,6 +6,20 @@ versioning follows [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.0] — 2026-12-03
+
+### Added
+- `verba validate <folder>`: per-exercise status `complete` / `partial` /
+  `missing` with coded issues (requested screenshot absent, empty or
+  unreadable files, code mentioned but not found).
+- `verba model <folder>`: document model `verba.document/1` with each
+  exercise's statement, points, status, issues and content blocks.
+- Content readers: Markdown/TXT (UTF-8 or Windows-1252), DOCX → Markdown
+  (headings, bold/italic, lists, tables, embedded images in place), PDF text,
+  code with language, image dimensions.
+- Skill: Validation phase uses `verba validate` / `verba model`; proofreading
+  rules for editing the model.
+
 ### Fixed
 - A document title such as "ACTIVITAT 4 – …" no longer hides the real
   "EXERCICI 1..3" headings: each keyword family is evaluated separately.

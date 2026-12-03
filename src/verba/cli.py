@@ -1,4 +1,9 @@
-"""Verba command-line entry point."""
+"""Verba command-line entry point.
+
+    verba analyze  <folder>   inventory + file-to-exercise matching
+    verba validate <folder>   completeness report (complete / partial / missing)
+    verba model    <folder>   full document model JSON for the skill/renderer
+"""
 
 from __future__ import annotations
 
@@ -7,7 +12,7 @@ import json
 import sys
 from pathlib import Path
 
-from verba import __version__
+from verba import __version__, document
 from verba.analyze import Analysis, analyze
 
 
@@ -34,22 +39,46 @@ def _summary(a: Analysis) -> str:
     return "\n".join(out)
 
 
-def _cmd_analyze(args: argparse.Namespace) -> int:
+def _run_analysis(args: argparse.Namespace) -> Analysis | None:
     root = Path(args.folder)
     if not root.is_dir():
         print(f"verba: not a folder: {root}", file=sys.stderr)
-        return 2
+        return None
     forced = Path(args.assignment) if args.assignment else None
     if forced is not None and not forced.resolve().is_relative_to(root.resolve()):
         print(f"verba: assignment must be inside {root}", file=sys.stderr)
-        return 2
+        return None
+    return analyze(root, forced)
 
-    result = analyze(root, forced)
-    data = json.dumps(result.to_dict(), ensure_ascii=False, indent=2)
+
+def _emit(args: argparse.Namespace, data: dict, text: str) -> int:
+    dumped = json.dumps(data, ensure_ascii=False, indent=2)
     if args.output:
-        Path(args.output).write_text(data + "\n", encoding="utf-8")
-    print(data if args.json else _summary(result))
+        Path(args.output).write_text(dumped + "\n", encoding="utf-8")
+    print(dumped if args.json else text)
     return 0
+
+
+def _cmd_analyze(args: argparse.Namespace) -> int:
+    a = _run_analysis(args)
+    return 2 if a is None else _emit(args, a.to_dict(), _summary(a))
+
+
+def _cmd_validate(args: argparse.Namespace) -> int:
+    a = _run_analysis(args)
+    if a is None:
+        return 2
+    doc = document.build(a)
+    return _emit(args, doc, document.report(doc))
+
+
+def _cmd_model(args: argparse.Namespace) -> int:
+    args.json = args.json or not args.output
+    a = _run_analysis(args)
+    if a is None:
+        return 2
+    doc = document.build(a)
+    return _emit(args, doc, f"Document model written to {args.output}")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -62,12 +91,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--version", action="version", version=f"verba {__version__}")
     sub = parser.add_subparsers(dest="command")
 
-    p = sub.add_parser("analyze", help="inventory a folder and match files to exercises")
-    p.add_argument("folder", help="folder with the assignment and the student's files")
-    p.add_argument("--assignment", help="path to the assignment PDF (skips auto-detection)")
-    p.add_argument("--json", action="store_true", help="print the full analysis as JSON")
-    p.add_argument("-o", "--output", help="also write the JSON analysis to this file")
-    p.set_defaults(func=_cmd_analyze)
+    for name, func, help_text in (
+        ("analyze", _cmd_analyze, "inventory a folder and match files to exercises"),
+        ("validate", _cmd_validate, "report complete / partial / missing exercises"),
+        ("model", _cmd_model, "build the document model JSON (stdout or -o file)"),
+    ):
+        p = sub.add_parser(name, help=help_text)
+        p.add_argument("folder", help="folder with the assignment and the student's files")
+        p.add_argument("--assignment", help="path to the assignment PDF (skips auto-detection)")
+        p.add_argument("--json", action="store_true", help="print JSON instead of a summary")
+        p.add_argument("-o", "--output", help="also write the JSON to this file")
+        p.set_defaults(func=func)
 
     args = parser.parse_args(argv)
     if not args.command:

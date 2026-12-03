@@ -30,6 +30,14 @@ def make_docx(path: Path, paragraphs: list[str]) -> Path:
     return path
 
 
+def make_png(path: Path, size: tuple[int, int] = (64, 40)) -> Path:
+    from PIL import Image
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    Image.new("RGB", size, (91, 91, 247)).save(path)
+    return path
+
+
 def touch(path: Path, text: str = "") -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
@@ -61,16 +69,16 @@ def activity(tmp_path: Path) -> Path:
     root = tmp_path / "practica-3"
     make_pdf(root / "enunciado.pdf", ASSIGNMENT_PAGES)
     touch(root / "ejercicio-01.md", "El modelo tiene tres entidades.")
-    touch(root / "ejercicio-01.png")
+    make_png(root / "ejercicio-01.png")
     make_docx(root / "ejercicio-02.docx", ["Primera forma normal..."])
     touch(root / "ej3.sql", "SELECT * FROM clientes;")
-    touch(root / "ejercicio-03-final.png")
+    make_png(root / "ejercicio-03-final.png", (800, 600))
     touch(root / "ejercicio-04-v1.md", "borrador")
     touch(root / "ejercicio-04-v2.md", "version buena")
     touch(root / "notas.txt", "cosas sueltas")
     touch(root / "respuesta.py", "# Ejercicio 3\nprint('hola')\n")
     touch(root / "ejercicio-07.png")
-    touch(root / "ejercicio-02" / "captura.png")
+    make_png(root / "ejercicio-02" / "captura.png")
     touch(root / "datos.zip")
     touch(root / "~$ejercicio-02.docx")
     touch(root / ".hidden" / "x.md")

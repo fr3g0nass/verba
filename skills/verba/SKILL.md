@@ -11,9 +11,9 @@ Verba turns a student's raw files into a submission-ready PDF that follows the
 teacher's exercise order. You orchestrate; the deterministic work (reading
 files, rendering) belongs to the `verba` Python engine.
 
-> **Status (v0.1.0):** `verba analyze` is implemented. Validation report,
-> HTML preview and PDF are not: do validation by hand from the analysis JSON
-> and tell the user rendering is not available yet. Never pretend a step ran.
+> **Status (v0.2.0):** `verba analyze`, `verba validate` and `verba model`
+> are implemented. HTML preview and PDF are not: stop after step 3 and tell
+> the user rendering is not available yet. Never pretend a step ran.
 
 ## Non-negotiable rules
 
@@ -40,11 +40,11 @@ Run the phases in order. Stop and report at each checkpoint marked ⏸.
 2. **Organization** — check the engine's result against the assignment
    statements: confirm `content` matches, resolve `unmatched` files (ask the
    user when unsure) and build the outline in the teacher's order.
-3. **Validation** — list ⏸ to the user:
-   - exercises with no answer, no screenshot, or partial material;
-   - files that could not be matched to any exercise;
-   - ambiguous matches you resolved and how.
-   Ask before guessing on anything ambiguous.
+3. **Validation** — run `verba model <folder> -o <folder>/out/verba.document.json`
+   (same `--assignment` as step 1), then show ⏸ the report from
+   `verba validate <folder>` in the user's language, plus any ambiguous match
+   you resolved. Ask before guessing on anything ambiguous.
+   Then proofread the `text` blocks of the model in place (never `code`).
    See [references/validation.md](references/validation.md).
 4. **Preview** — render the HTML preview and give the user its path ⏸.
 5. **Approval** — wait for an explicit "yes / approve / generate". Any change

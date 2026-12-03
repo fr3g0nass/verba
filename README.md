@@ -14,8 +14,8 @@
 
 ---
 
-> **Pre-alpha.** Folder analysis (`verba analyze`) works today; **validation,
-> HTML preview and PDF generation do not exist yet.** See [Roadmap](#roadmap).
+> **Pre-alpha.** Analysis, validation and the document model work today;
+> **HTML preview and PDF generation do not exist yet.** See [Roadmap](#roadmap).
 
 ## What Verba does
 
@@ -95,6 +95,24 @@ Files are matched by name (`ejercicio-01`, `ex2.1`, `exercici_3b`…), by the
 folder they sit in, or by an explicit mention in their first lines. Nothing in
 the input folder is modified.
 
+```bash
+verba validate path/to/practica-3                     # complete / partial / missing
+verba model path/to/practica-3 -o document.json      # document model (verba.document/1)
+```
+
+```
+Exercises: 3  complete 1 · partial 1 · missing 1 · unmatched files 0
+  OK     2
+  ~      1
+         [warning] the statement asks for a screenshot; none found
+  --     3
+         [warning] no files matched this exercise
+```
+
+The document model holds every exercise with its statement, status and content
+blocks (text from MD/TXT/DOCX/PDF, code, screenshots, images embedded in DOCX).
+Verba checks that work is *present*, never whether it is *correct*.
+
 ### Using the skill in Claude Code
 
 Copy or symlink `skills/verba/` into your skills directory
@@ -105,7 +123,7 @@ project), then ask Claude Code to *"turn this folder into a Verba document"*.
 
 - [x] **Phase 1 — Foundation:** architecture, repo layout, skill v0, docs.
 - [x] **Phase 2 — Analysis:** read assignment PDF, extract exercises, inventory and match files.
-- [ ] **Phase 3 — Validation & model:** completeness report, document model (JSON).
+- [x] **Phase 3 — Validation & model:** completeness report, document model (JSON).
 - [ ] **Phase 4 — Preview:** HTML rendering with the *academic* design line.
 - [ ] **Phase 5 — PDF:** Playwright rendering, TOC, headers/footers, page breaks.
 - [ ] **Phase 6 — Technical design line**, example activity, screenshots, demo GIFs.
