@@ -101,7 +101,13 @@ def read_docx(path: Path, source: str) -> list[dict]:
     image_index = 0
 
     def flush() -> None:
-        text = "\n\n".join(s for s in buffer if s).strip()
+        # Consecutive list items stay in one tight list; other blocks get a blank line.
+        text = ""
+        for chunk in (s for s in buffer if s):
+            is_item = chunk.startswith(("- ", "1. "))
+            sep = "\n" if is_item and text.split("\n")[-1].startswith(("- ", "1. ")) else "\n\n"
+            text = f"{text}{sep}{chunk}" if text else chunk
+        text = text.strip()
         if text:
             blocks.append({"type": "text", "format": "markdown", "text": text,
                            "source": source})

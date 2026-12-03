@@ -83,7 +83,43 @@ def _lines(pdf: Path) -> tuple[int, list[tuple[int, str]]]:
             for page_no, page in enumerate(doc, start=1)
             for line in page.get_text("text").splitlines()
         ]
-        return doc.page_count, lines
+        return doc.page_count, lines, _title(doc)
+
+
+def _rows(page) -> list[tuple[float, str]]:
+    rows = []
+    for block in page.get_text("dict")["blocks"]:
+        for line in block.get("lines", []):
+            text = "".join(s["text"] for s in line["spans"]).strip()
+            if text:
+                rows.append((round(max(s["size"] for s in line["spans"]), 1), text))
+    return rows
+
+
+def _title(doc) -> str | None:
+    """Document title: the consecutive largest-type lines at the top of page 1
+    (a title that wraps onto two lines is kept whole). ``None`` when page 1 has
+    no type clearly larger than the body text."""
+    if not doc.page_count:
+        return None
+    rows = _rows(doc[0])[:15]
+    if not rows:
+        return None
+    weight: dict[float, int] = {}
+    for page in list(doc)[:3]:
+        for size, text in _rows(page):
+            weight[size] = weight.get(size, 0) + len(text)
+    body = max(weight, key=weight.get)
+    biggest = max(size for size, _ in rows)
+    if biggest < body * 1.15:
+        return None
+    start = next(i for i, (size, _) in enumerate(rows) if size >= biggest * 0.92)
+    parts = []
+    for size, text in rows[start : start + 3]:
+        if size < biggest * 0.92:
+            break
+        parts.append(text)
+    return " ".join(parts)
 
 
 def _headings(lines: list[tuple[int, str]], pattern: re.Pattern[str], strict: bool):
@@ -103,8 +139,8 @@ def _headings(lines: list[tuple[int, str]], pattern: re.Pattern[str], strict: bo
 
 def extract(pdf: Path) -> Assignment:
     """Read ``pdf`` and return its exercises in the teacher's order."""
-    pages, lines = _lines(pdf)
-    title = next((t.strip() for _, t in lines if t.strip()), None)
+    pages, lines, title = _lines(pdf)
+    title = title or next((t.strip() for _, t in lines if t.strip()), None)
 
     method = "keyword"
     # max() keeps the first family on ties, so _FAMILIES order is the priority.

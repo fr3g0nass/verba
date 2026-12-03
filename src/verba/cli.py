@@ -3,6 +3,7 @@
     verba analyze  <folder>   inventory + file-to-exercise matching
     verba validate <folder>   completeness report (complete / partial / missing)
     verba model    <folder>   full document model JSON for the skill/renderer
+    verba preview  <folder>   HTML preview for review (no PDF)
 """
 
 from __future__ import annotations
@@ -81,6 +82,37 @@ def _cmd_model(args: argparse.Namespace) -> int:
     return _emit(args, doc, f"Document model written to {args.output}")
 
 
+def _cmd_preview(args: argparse.Namespace) -> int:
+    from verba import config as config_mod
+    from verba import preview
+
+    root = Path(args.folder)
+    if args.model:
+        doc = json.loads(Path(args.model).read_text(encoding="utf-8"))
+        if doc.get("schema") != document.SCHEMA:
+            print(f"verba: {args.model} is not a {document.SCHEMA} model", file=sys.stderr)
+            return 2
+    else:
+        a = _run_analysis(args)
+        if a is None:
+            return 2
+        doc = document.build(a)
+        root = a.root
+    cfg_path = Path(args.config) if args.config else root / config_mod.CONFIG_NAME
+    if args.config and not cfg_path.is_file():
+        print(f"verba: config not found: {cfg_path}", file=sys.stderr)
+        return 2
+    out = Path(args.output) if args.output else root / "out" / "preview"
+    try:
+        index = preview.write(doc, out, config_mod.load(cfg_path),
+                              mode="final" if args.final else "review")
+    except ValueError as exc:
+        print(f"verba: {exc}", file=sys.stderr)
+        return 2
+    print(f"Preview written to {index}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -102,6 +134,15 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--json", action="store_true", help="print JSON instead of a summary")
         p.add_argument("-o", "--output", help="also write the JSON to this file")
         p.set_defaults(func=func)
+
+    p = sub.add_parser("preview", help="render the HTML preview (out/preview/index.html)")
+    p.add_argument("folder", help="activity folder (also where verba.toml is looked up)")
+    p.add_argument("--model", help="render this verba.document/1 JSON (e.g. after proofreading)")
+    p.add_argument("--assignment", help="path to the assignment PDF (when no --model)")
+    p.add_argument("--config", help="settings file (default: <folder>/verba.toml)")
+    p.add_argument("-o", "--output", help="output folder (default: <folder>/out/preview)")
+    p.add_argument("--final", action="store_true", help="hide review marks (as in the PDF)")
+    p.set_defaults(func=_cmd_preview)
 
     args = parser.parse_args(argv)
     if not args.command:

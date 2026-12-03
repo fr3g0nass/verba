@@ -32,7 +32,7 @@ CODE_EXT = {
     ".swift", ".sh", ".ps1", ".bat", ".xml", ".json", ".yaml", ".yml", ".r", ".m",
 }
 IGNORED_DIRS = {"out", "__pycache__", "node_modules", "venv", ".venv"}
-IGNORED_FILES = {"thumbs.db", "desktop.ini", ".ds_store"}
+IGNORED_FILES = {"thumbs.db", "desktop.ini", ".ds_store", "verba.toml"}
 
 
 def role_for(path: Path) -> str:

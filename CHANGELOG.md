@@ -6,6 +6,26 @@ versioning follows [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.0] — 2026-12-03
+
+### Added
+- `verba preview <folder>`: A4 HTML preview in the *academic* design line —
+  configurable cover, contents, exercises in the teacher's order with
+  statements and points, Markdown answers, numbered figures, numbered code
+  listings with syntax highlighting, print CSS ready for PDF.
+- Review mode (status, issues, source files, unassigned files) and `--final`
+  mode; exercises without answers always remain visible.
+- `verba.toml` for cover data, language and layout options (only filled fields
+  are printed).
+- Images embedded in DOCX are extracted into the preview's `assets/`.
+- Interface and review messages in Spanish, Catalan and English, with language
+  detection from the assignment.
+- Dependencies: `markdown-it-py`, `pygments` (see decision 0007).
+
+### Fixed
+- The assignment title is read whole when it wraps onto two lines.
+- Consecutive list items from DOCX form one compact list.
+
 ## [0.2.0] — 2026-12-03
 
 ### Added

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "verba"
-version = "0.2.0"
+version = "0.3.0"
 description = "An open-source document generation toolkit powered by Claude Code."
 readme = "README.md"
 license = "MIT"
@@ -18,13 +18,15 @@ classifiers = [
   "Topic :: Text Processing :: Markup :: HTML",
 ]
 # Dependencias del motor. Ver docs/decisiones/0002-dependencias.md
-# En uso: pymupdf, python-docx, pillow. jinja2 y playwright llegan con el renderizado.
+# Playwright se usará en Fase 5; el resto ya está en uso. Ver también 0007.
 dependencies = [
-  "pymupdf>=1.24",      # lectura de enunciados y respuestas en PDF
-  "python-docx>=1.1",   # lectura de respuestas en DOCX
-  "pillow>=10.4",       # inspección y normalización de capturas
-  "jinja2>=3.1",        # plantillas HTML (vista previa y PDF)
-  "playwright>=1.47",   # HTML -> PDF con Chromium
+  "pymupdf>=1.24",        # lectura de enunciados y respuestas en PDF
+  "python-docx>=1.1",     # lectura de respuestas en DOCX
+  "pillow>=10.4",         # inspección y normalización de capturas
+  "jinja2>=3.1",          # plantillas HTML (vista previa y PDF)
+  "markdown-it-py>=3.0",  # Markdown de las respuestas -> HTML (CommonMark, sin HTML crudo)
+  "pygments>=2.18",       # resaltado de sintaxis estático, apto para impresión
+  "playwright>=1.47",     # HTML -> PDF con Chromium
 ]
 
 [project.optional-dependencies]

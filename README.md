@@ -14,8 +14,8 @@
 
 ---
 
-> **Pre-alpha.** Analysis, validation and the document model work today;
-> **HTML preview and PDF generation do not exist yet.** See [Roadmap](#roadmap).
+> **Pre-alpha.** Analysis, validation, the document model and the HTML preview
+> work today; **PDF generation does not exist yet.** See [Roadmap](#roadmap).
 
 ## What Verba does
 
@@ -113,6 +113,26 @@ The document model holds every exercise with its statement, status and content
 blocks (text from MD/TXT/DOCX/PDF, code, screenshots, images embedded in DOCX).
 Verba checks that work is *present*, never whether it is *correct*.
 
+```bash
+verba preview path/to/practica-3                 # out/preview/index.html (review mode)
+verba preview path/to/practica-3 --final         # without review marks, as the PDF will be
+verba preview path/to/practica-3 --model document.json   # render an edited model
+```
+
+The preview is an A4 editorial layout: cover, contents, exercises in the
+teacher's order with their statements, numbered figures and code listings with
+syntax highlighting. Review mode adds status notes, issues and source files.
+Cover details come from an optional `verba.toml` in the activity folder; only
+the fields you fill in are printed:
+
+```toml
+[cover]
+student = "Laia Ferrer Soler"
+subject = "Programación"
+course  = "1.º DAW"
+date    = "3 de diciembre de 2026"
+```
+
 ### Using the skill in Claude Code
 
 Copy or symlink `skills/verba/` into your skills directory
@@ -124,7 +144,7 @@ project), then ask Claude Code to *"turn this folder into a Verba document"*.
 - [x] **Phase 1 — Foundation:** architecture, repo layout, skill v0, docs.
 - [x] **Phase 2 — Analysis:** read assignment PDF, extract exercises, inventory and match files.
 - [x] **Phase 3 — Validation & model:** completeness report, document model (JSON).
-- [ ] **Phase 4 — Preview:** HTML rendering with the *academic* design line.
+- [x] **Phase 4 — Preview:** HTML rendering with the *academic* design line.
 - [ ] **Phase 5 — PDF:** Playwright rendering, TOC, headers/footers, page breaks.
 - [ ] **Phase 6 — Technical design line**, example activity, screenshots, demo GIFs.
 
@@ -132,10 +152,12 @@ Full status lives in [`docs/ESTADO_PROYECTO.md`](docs/ESTADO_PROYECTO.md).
 
 ## Design
 
-Two planned editorial lines: **academic** (calm serif reading, classic
-hierarchy) and **technical** (grid-led, code-forward). Both A4, with numbered
-figures, readable code blocks, automatic table of contents and controlled page
-breaks. Brand notes: [`docs/IDENTIDAD.md`](docs/IDENTIDAD.md).
+Two editorial lines: **academic** (available in the preview: Source Serif 4
+for reading, Inter for structure, JetBrains Mono for code, one indigo accent)
+and **technical** (planned: grid-led, code-forward). Both A4, with numbered
+figures, readable code, a table of contents and controlled page breaks. Page
+numbers, running headers and footers arrive with the PDF step.
+Brand notes: [`docs/IDENTIDAD.md`](docs/IDENTIDAD.md).
 
 ## Contributing
 

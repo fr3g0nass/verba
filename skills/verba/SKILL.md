@@ -11,9 +11,9 @@ Verba turns a student's raw files into a submission-ready PDF that follows the
 teacher's exercise order. You orchestrate; the deterministic work (reading
 files, rendering) belongs to the `verba` Python engine.
 
-> **Status (v0.2.0):** `verba analyze`, `verba validate` and `verba model`
-> are implemented. HTML preview and PDF are not: stop after step 3 and tell
-> the user rendering is not available yet. Never pretend a step ran.
+> **Status (v0.3.0):** `analyze`, `validate`, `model` and `preview` are
+> implemented. **PDF generation is not**: after approval, tell the user the
+> final PDF is not available yet. Never pretend a step ran.
 
 ## Non-negotiable rules
 
@@ -46,9 +46,16 @@ Run the phases in order. Stop and report at each checkpoint marked ⏸.
    you resolved. Ask before guessing on anything ambiguous.
    Then proofread the `text` blocks of the model in place (never `code`).
    See [references/validation.md](references/validation.md).
-4. **Preview** — render the HTML preview and give the user its path ⏸.
+4. **Preview** — ask for the cover details (name, subject, course, group,
+   teacher, school, date; all optional) and write them to `<folder>/verba.toml`
+   only with what the user gave. Then run
+   `verba preview <folder> --model <folder>/out/verba.document.json` and give
+   the user the path of `out/preview/index.html` ⏸. Point out exercises marked
+   partial/missing and unassigned files: they stay visible, never hidden.
+   See [references/preview.md](references/preview.md).
 5. **Approval** — wait for an explicit "yes / approve / generate". Any change
-   request goes back to step 2 or 4.
+   request goes back to step 2, 3 or 4. Approval of an earlier preview does
+   not cover a later one.
 6. **Final PDF** — render the approved document to A4 PDF and report the path.
 
 ## Output language

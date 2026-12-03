@@ -42,6 +42,19 @@ def test_document_title_does_not_hide_exercises(tmp_path):
     assert "7. Ara ja pots" in a.exercises[2].statement
 
 
+def test_wrapped_title_is_kept_whole(tmp_path):
+    import pymupdf
+
+    doc = pymupdf.open()
+    page = doc.new_page()
+    page.insert_text((60, 80), "ACTIVITAT 4 - Perfils mobils i", fontsize=24)
+    page.insert_text((60, 110), "obligatoris", fontsize=24)
+    body = "Llegeix atentament tot l'enunciat abans de començar la practica.\n" * 4
+    page.insert_text((60, 150), f"{body}Exercici 1\nFes-ho.", fontsize=11)
+    doc.save(tmp_path / "t.pdf")
+    assert extract(tmp_path / "t.pdf").title == "ACTIVITAT 4 - Perfils mobils i obligatoris"
+
+
 def test_statement_on_heading_line_is_kept(tmp_path):
     # Real-world layout: theory sections "1."-"5." first, then one exercise
     # whose statement starts on the heading line after ".-".
