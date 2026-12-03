@@ -6,6 +6,16 @@ versioning follows [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.0] — 2026-12-03
+
+### Added
+- `verba analyze <folder>`: detects the assignment PDF, extracts its exercises
+  in order, classifies every file and matches it to an exercise by filename,
+  parent folder or opening lines. Reports unmatched, unsupported and
+  superseded (`-vN`) files. `--json` / `-o` output schema `verba.analysis/1`.
+- Skill uses `verba analyze` for the Analysis phase.
+- 35 new tests with synthetic PDF/DOCX fixtures.
+
 ## [0.0.1] — 2026-12-03
 
 ### Added

@@ -14,9 +14,8 @@
 
 ---
 
-> **Pre-alpha.** Verba is in its foundation phase. The architecture, Claude Code
-> skill and project layout exist; **the processing engine and PDF templates do
-> not yet.** See [Roadmap](#roadmap) for what works today.
+> **Pre-alpha.** Folder analysis (`verba analyze`) works today; **validation,
+> HTML preview and PDF generation do not exist yet.** See [Roadmap](#roadmap).
 
 ## What Verba does
 
@@ -73,6 +72,29 @@ PDF rendering (not yet implemented) will additionally need Chromium:
 playwright install chromium
 ```
 
+## Usage
+
+```bash
+verba analyze path/to/practica-3          # human-readable summary
+verba analyze path/to/practica-3 --json   # full analysis (schema verba.analysis/1)
+```
+
+```
+Assignment: enunciado.pdf (2 pages, 4 exercises, detection: keyword)
+Exercises (assignment): 4
+    1  Modelo entidad-relacion
+       ejercicio-01.md, ejercicio-01.png
+    2  Normalizacion
+       ejercicio-02.docx, ejercicio-02/captura.png
+  ...
+Unmatched:
+  notas.txt - no exercise reference found
+```
+
+Files are matched by name (`ejercicio-01`, `ex2.1`, `exercici_3b`…), by the
+folder they sit in, or by an explicit mention in their first lines. Nothing in
+the input folder is modified.
+
 ### Using the skill in Claude Code
 
 Copy or symlink `skills/verba/` into your skills directory
@@ -82,7 +104,7 @@ project), then ask Claude Code to *"turn this folder into a Verba document"*.
 ## Roadmap
 
 - [x] **Phase 1 — Foundation:** architecture, repo layout, skill v0, docs.
-- [ ] **Phase 2 — Analysis:** read assignment PDF, extract exercises, inventory and match files.
+- [x] **Phase 2 — Analysis:** read assignment PDF, extract exercises, inventory and match files.
 - [ ] **Phase 3 — Validation & model:** completeness report, document model (JSON).
 - [ ] **Phase 4 — Preview:** HTML rendering with the *academic* design line.
 - [ ] **Phase 5 — PDF:** Playwright rendering, TOC, headers/footers, page breaks.

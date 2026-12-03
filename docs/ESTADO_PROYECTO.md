@@ -1,43 +1,47 @@
 # Estado del proyecto
 
-**Versión:** 0.0.1 · **Fase actual:** 1 — Fundación (completada) · **Actualizado:** 2026-12-03
+**Versión:** 0.1.0 · **Fase actual:** 2 — Análisis (completada) · **Actualizado:** 2026-12-03
+**Repositorio:** https://github.com/fr3g0nass/verba
 
 ## Hecho
-- Repositorio Git (`main`), `pyproject.toml` (hatchling, layout `src/`), venv local.
-- Paquete `verba` con CLI mínima (`verba --version`). 2 tests pasan; ruff limpio.
-- Skill `skills/verba/` v0: flujo de 6 fases + referencias de emparejamiento y validación.
-- README, CHANGELOG, CONTRIBUTING, LICENSE (MIT), identidad y banner SVG.
-- Decisiones: [0001](decisiones/0001-separacion-core-skill.md) Core/Skill ·
-  [0002](decisiones/0002-dependencias.md) dependencias ·
-  [0003](decisiones/0003-motor-pdf.md) Playwright ·
-  [0004](decisiones/0004-referencias-diseno.md) referencias y licencias.
+- **Fase 1:** Git + GitHub, `pyproject.toml`, paquete `verba`, skill v0, docs,
+  identidad, decisiones 0001–0004.
+- **Fase 2:** `verba analyze <carpeta> [--assignment PDF] [--json] [-o archivo]`
+  - `naming.py`: identificadores de ejercicio en nombres/carpetas/texto, versiones `-vN`.
+  - `assignment.py`: ejercicios del enunciado (encabezados con palabra clave o secuencia numerada).
+  - `analyze.py`: inventario, roles, detección del enunciado, emparejamiento,
+    `superseded`, `unmatched` con motivo, JSON `verba.analysis/1`.
+  - Skill actualizada para usar el comando. Decisión [0005](decisiones/0005-deteccion-ejercicios.md).
+  - 37 tests (fixtures PDF/DOCX generados en el test); ruff limpio.
 
 ## No hecho (a propósito)
-Motor de análisis, modelo de documento, plantillas HTML, generación de PDF,
-ejemplo de actividad, capturas, GIFs. Chromium de Playwright **no** instalado aún.
+Informe de completitud, modelo de documento, extracción del texto de las
+respuestas, plantillas HTML, PDF, ejemplo, capturas, GIFs. Chromium no instalado.
 
 ## Fases
 | Fase | Alcance | Estado |
 |---|---|---|
 | 1 | Fundación | ✅ |
-| 2 | Análisis: extraer ejercicios del enunciado, inventario y emparejamiento de archivos (`verba analyze`) | ⏳ siguiente |
-| 3 | Validación + modelo de documento JSON | — |
+| 2 | Análisis (`verba analyze`) | ✅ |
+| 3 | Validación (completo/parcial/falta) + modelo de documento JSON con el contenido de las respuestas | ⏳ siguiente |
 | 4 | Vista previa HTML, línea académica | — |
 | 5 | PDF (Playwright), índice, cabecera/pie, saltos | — |
 | 6 | Línea técnica, ejemplo, capturas, GIFs, release | — |
 
 ## Pendientes / riesgos
-- Licencia AGPL de PyMuPDF: documentar antes de la primera release (ver 0002).
+- **Probar `analyze` con enunciados reales** de profesores (solo hay tests sintéticos).
+- Subapartados (a, b, 2.1) no se separan aún en el enunciado.
+- Licencia AGPL de PyMuPDF: documentar antes de la primera release (0002).
 - Índice con números de página en Chromium: dos pasadas vs Paged.js (Fase 5).
-- La carpeta local se llama `verva`; el paquete y la marca son `verba`.
+- La carpeta local se llama `verva`; paquete y marca son `verba`.
 
 ## Estructura
 ```
 verva/
-├── src/verba/            Core (Python)
-├── skills/verba/         Skill de Claude Code (SKILL.md + references/)
-├── tests/
-├── docs/                 Estado, identidad, decisiones (ADR)
-├── assets/brand/         Banner
+├── src/verba/            cli · analyze · assignment · naming
+├── skills/verba/         SKILL.md + references/
+├── tests/                conftest (fixtures) + tests por módulo
+├── docs/                 estado, identidad, decisiones (0001–0005)
+├── assets/brand/
 └── pyproject.toml · README.md · CHANGELOG.md · CONTRIBUTING.md · LICENSE
 ```

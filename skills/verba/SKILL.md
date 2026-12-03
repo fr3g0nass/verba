@@ -11,10 +11,9 @@ Verba turns a student's raw files into a submission-ready PDF that follows the
 teacher's exercise order. You orchestrate; the deterministic work (reading
 files, rendering) belongs to the `verba` Python engine.
 
-> **Status (v0.0.1):** the engine only exposes `verba --version`. Until the
-> pipeline commands exist, do the analysis and organization steps manually
-> following this skill, and tell the user that HTML/PDF generation is not
-> implemented yet. Never pretend a step ran if it did not.
+> **Status (v0.1.0):** `verba analyze` is implemented. Validation report,
+> HTML preview and PDF are not: do validation by hand from the analysis JSON
+> and tell the user rendering is not available yet. Never pretend a step ran.
 
 ## Non-negotiable rules
 
@@ -31,11 +30,16 @@ files, rendering) belongs to the `verba` Python engine.
 
 Run the phases in order. Stop and report at each checkpoint marked ⏸.
 
-1. **Analysis** — locate the assignment PDF, extract its exercises (number,
-   title, what is asked). Inventory every other file. See
+1. **Analysis** — run `verba analyze <folder> --json` (add
+   `--assignment <pdf>` if it reports several candidates). It returns the
+   assignment's exercises in order, every file with its role, status
+   (`matched`, `unmatched`, `superseded`, `unsupported`) and how it was matched
+   (`filename`, `folder`, `content`). Work from this JSON; don't re-open files
+   it already classified. Detection rules:
    [references/file-matching.md](references/file-matching.md).
-2. **Organization** — map each file to an exercise and build the document
-   outline in the teacher's order.
+2. **Organization** — check the engine's result against the assignment
+   statements: confirm `content` matches, resolve `unmatched` files (ask the
+   user when unsure) and build the outline in the teacher's order.
 3. **Validation** — list ⏸ to the user:
    - exercises with no answer, no screenshot, or partial material;
    - files that could not be matched to any exercise;
