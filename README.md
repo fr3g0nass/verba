@@ -61,7 +61,7 @@ The engine is usable without Claude Code; the skill is the conversational layer
 Requires Python 3.11+.
 
 ```bash
-git clone <repo-url> verba && cd verba
+git clone https://github.com/fr3g0nass/verba.git && cd verba
 python -m venv .venv
 # Windows: .venv\Scripts\activate   ·   macOS/Linux: source .venv/bin/activate
 pip install -e ".[dev]"
